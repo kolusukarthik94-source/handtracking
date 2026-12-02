@@ -1,0 +1,304 @@
+# HandTrack
+
+[![CI](https://github.com/kolusukarthik94-source/handtracking/actions/workflows/ci.yml/badge.svg)](https://github.com/kolusukarthik94-source/handtracking/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+**Real-time hand tracking and gesture recognition for webcams, built with MediaPipe and OpenCV.**
+
+HandTrack turns a standard webcam into a hands-free interaction surface. It detects up to two
+hands, draws their 21-point skeletons, recognizes seven gestures, smooths predictions across
+frames, and saves screenshots or video without leaving the preview window.
+
+## Project story
+
+This repository started as a small prototype that downloaded a hand model and stopped there.
+The original model URL is no longer available, and a download alone is not an application.
+HandTrack is the full rebuild: model management, camera capture, landmark inference, gesture
+classification, temporal smoothing, a live HUD, keyboard controls, recording, tests, packaging,
+and CI.
+
+## Features
+
+- Real-time tracking of up to two hands with the MediaPipe Hand Landmarker.
+- 21 landmarks per hand, including relative depth, rendered as a colored skeleton.
+- Seven rule-based gestures plus an `Unknown` state.
+- Majority-vote smoothing that removes one-frame gesture flicker.
+- Live HUD with FPS, hand count, active gestures, session time, and recording status.
+- Screenshot capture with a single key.
+- Annotated MP4 recording with start/stop control.
+- Automatic, atomic model download on first run.
+- Configurable camera, resolution, confidence thresholds, smoothing, and output directory.
+- Graceful camera and model errors with actionable messages.
+- Unit tests for geometry, gesture rules, smoothing, configuration, and model handling.
+
+## Supported gestures
+
+| Gesture | Shape |
+| --- | --- |
+| `Open palm` | All four fingers extended |
+| `Fist` | All four fingers curled, thumb not raised |
+| `Peace` | Index and middle extended, ring and pinky curled |
+| `Pointing` | Index extended, other fingers curled |
+| `Thumbs up` | Thumb extended and pointing upward, other fingers curled |
+| `Pinch` | Thumb tip close to index tip |
+| `OK` | Pinch with middle, ring, and pinky extended |
+| `Unknown` | Any shape that does not match the rules |
+
+The classifier is intentionally geometry-based rather than model-based: it is deterministic,
+fast, easy to debug, and simple to extend with your own gestures.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Camera[Webcam] --> Capture[OpenCV capture]
+    Capture --> Mirror[Mirror / color conversion]
+    Mirror --> Landmarker[MediaPipe Hand Landmarker]
+    Landmarker --> Points[21 landmarks per hand]
+    Points --> Geometry[Finger extension + pinch geometry]
+    Geometry --> Gesture[Gesture rules]
+    Gesture --> Smooth[Majority-vote smoother]
+    Points --> Render[Skeleton renderer]
+    Smooth --> Render
+    Render --> HUD[HUD + labels]
+    HUD --> Display[Preview]
+    HUD --> CaptureOut[Screenshot / MP4]
+```
+
+1. OpenCV reads a frame from the camera and, by default, mirrors it for a natural selfie view.
+2. MediaPipe returns 21 normalized landmarks for each detected hand.
+3. Hand geometry is derived from wrist-relative distances and thumb-to-pinky measurements.
+4. The gesture rules classify each hand, and a short majority vote stabilizes the result.
+5. OpenCV draws the skeleton, the gesture label, and the HUD, then displays the frame.
+6. Screenshots and recordings are written to `captures/`.
+
+## Requirements
+
+- Python 3.10 or newer.
+- A webcam.
+- A desktop environment with OpenCV window support.
+- Internet access on the first run, or a manually supplied model bundle.
+
+MediaPipe, OpenCV, and NumPy are installed from `requirements.txt`. The application runs on the
+CPU and does not require a dedicated GPU.
+
+## Installation
+
+```bash
+git clone https://github.com/kolusukarthik94-source/handtracking.git
+cd handtracking
+
+python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install the runtime dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+For an editable install with the `handtracking` console command:
+
+```bash
+pip install -e .
+```
+
+## Quick start
+
+```bash
+python -m handtracking
+```
+
+On the first run, HandTrack downloads the official Hand Landmarker bundle (about 8 MB) to
+`models/hand_landmarker.task`. The file is cached locally and ignored by Git. To download it
+ahead of time:
+
+```bash
+python -m handtracking --download-model
+```
+
+A preview window opens. Hold one or two hands in view. Press `Q` or `Esc` to quit.
+
+## Command-line options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--camera INDEX` | `0` | Camera device index |
+| `--width PX` | `1280` | Requested capture width |
+| `--height PX` | `720` | Requested capture height |
+| `--max-hands {1,2}` | `2` | Maximum hands to track |
+| `--detection-confidence F` | `0.5` | Hand detection threshold |
+| `--presence-confidence F` | `0.5` | Hand presence threshold |
+| `--tracking-confidence F` | `0.5` | Landmark tracking threshold |
+| `--smoothing-window N` | `5` | Frames used by the majority vote |
+| `--model PATH` | `models/hand_landmarker.task` | Model bundle location |
+| `--output-dir DIR` | `captures` | Screenshot and video directory |
+| `--no-mirror` | off | Disable the selfie-view mirror |
+| `--no-hud` | off | Hide the status panel |
+| `--record` | off | Start recording immediately |
+| `--download-model` | off | Download the model and exit |
+| `--force-download` | off | Re-download even when a bundle exists |
+| `--log-level LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, or `ERROR` |
+
+Examples:
+
+```bash
+# Use a second camera at a lower resolution
+python -m handtracking --camera 1 --width 960 --height 540
+
+# Single-hand mode with a longer smoothing window
+python -m handtracking --max-hands 1 --smoothing-window 9
+
+# Record from the moment the window opens
+python -m handtracking --record
+```
+
+## Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| `Q` / `Esc` | Quit |
+| `S` | Save a PNG screenshot |
+| `R` | Start or stop MP4 recording |
+| `M` | Toggle the mirror view |
+| `H` | Toggle the keyboard reference |
+
+## Output
+
+Screenshots and recordings are written to `captures/` with timestamped names:
+
+```text
+captures/
+  handtracking_20261203_143012_481.png
+  handtracking_20261203_143105_920.mp4
+```
+
+Recording includes the skeleton, gesture labels, and HUD, so the saved video matches the
+on-screen preview.
+
+## Project structure
+
+```text
+handtracking/
+  handtracking/
+    __main__.py        python -m entry point
+    app.py             camera loop, controls, recording orchestration
+    cli.py             argument parsing and error handling
+    config.py          validated application settings
+    gestures.py        gesture rules and temporal smoothing
+    landmarks.py       geometry over the 21-point layout
+    model.py           atomic model download and validation
+    recording.py       screenshot and video writers
+    render.py          skeleton, labels, HUD, and help overlay
+    session.py         session statistics
+    tracker.py         MediaPipe Hand Landmarker wrapper
+  tests/               unit tests for the camera-free logic
+  .github/workflows/   CI matrix for Python 3.10-3.12
+  pyproject.toml       packaging, dependencies, and tooling
+  requirements.txt     runtime dependencies
+```
+
+## Gesture engine details
+
+The classifier uses normalized coordinates, so it does not depend on the camera resolution or
+on where the hand appears in the frame.
+
+- A finger counts as extended when its tip is farther from the wrist than its PIP joint.
+- The thumb is measured against the pinky base, which sits on the palm.
+- Pinch strength is the thumb-tip to index-tip distance divided by palm size.
+- A thumbs-up also requires the thumb tip to sit above the wrist in image coordinates.
+- A `GestureSmoother` keeps a short history per hand and returns the majority label only when
+  it has enough votes.
+
+This design keeps the rules readable, testable without a camera, and easy to replace or extend.
+
+## Performance tips
+
+- Lower `--width` and `--height` on slower machines. `960x540` is a good balance.
+- Set `--max-hands 1` when only one hand needs tracking.
+- Keep the hand well lit and fully inside the frame.
+- Close other applications that hold the camera open.
+- Raise confidence thresholds if the detector is picking up false positives; lower them if it
+  loses the hand too easily.
+
+## Troubleshooting
+
+**The camera does not open**
+
+Close other camera applications, check operating-system camera permissions, and try another
+index with `--camera 1` or `--camera 2`.
+
+**The model download fails**
+
+Check the network connection and proxy settings, then retry. You can also download the bundle
+manually from the URL in `handtracking/model.py` and pass it with `--model PATH`.
+
+**No window appears**
+
+The application needs a desktop session with OpenCV GUI support. It is not designed for
+headless servers or remote shells without display forwarding.
+
+**The preview is slow**
+
+Reduce the requested resolution, track one hand, or close background applications competing
+for the camera or CPU.
+
+**The handedness label looks reversed**
+
+MediaPipe assumes a mirrored selfie view. HandTrack mirrors by default and adjusts labels when
+the mirror is disabled. If you process frames elsewhere, apply the same convention.
+
+## Development
+
+Install the development tools:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Run the tests:
+
+```bash
+python -m pytest
+```
+
+Run the linter:
+
+```bash
+ruff check .
+```
+
+The test suite covers the camera-free core: landmark geometry, gesture classification, temporal
+smoothing, configuration validation, model handling, and session statistics. CI runs the tests
+on Python 3.10, 3.11, and 3.12.
+
+## Roadmap
+
+- [ ] Custom gesture definitions loaded from a configuration file.
+- [ ] Two-hand interaction events and gesture triggers.
+- [ ] Screenshot gallery and recording metadata sidecar.
+- [ ] Optional packaged desktop build.
+- [ ] Browser demo using the MediaPipe web runtime.
+
+## Acknowledgments
+
+- [MediaPipe](https://developers.google.com/mediapipe) for the Hand Landmarker model and runtime.
+- [OpenCV](https://opencv.org/) for capture, drawing, and video output.
+- The open-source computer-vision community for the landmark layout and gesture conventions.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
