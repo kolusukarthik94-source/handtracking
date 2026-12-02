@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handtracking"
+version = "1.0.0"
+description = "Real-time hand tracking, landmark visualization, and gesture recognition with MediaPipe and OpenCV."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Karthik", url = "https://github.com/kolusukarthik94-source" }
+]
+keywords = [
+  "computer-vision",
+  "gesture-recognition",
+  "hand-tracking",
+  "mediapipe",
+  "opencv",
+  "python"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = [
+  "mediapipe>=0.10.14",
+  "numpy>=1.24",
+  "opencv-python>=4.8"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6"
+]
+
+[project.scripts]
+handtracking = "handtracking.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/kolusukarthik94-source/handtracking"
+Issues = "https://github.com/kolusukarthik94-source/handtracking/issues"
+
+[tool.setuptools]
+packages = ["handtracking"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
