@@ -1,4 +1,4 @@
-# HandTrack
+# 🖐️ HandTrack
 
 [![CI](https://github.com/kolusukarthik94-source/handtracking/actions/workflows/ci.yml/badge.svg)](https://github.com/kolusukarthik94-source/handtracking/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
@@ -10,7 +10,7 @@ HandTrack turns a standard webcam into a hands-free interaction surface. It dete
 hands, draws their 21-point skeletons, recognizes seven gestures, smooths predictions across
 frames, and saves screenshots or video without leaving the preview window.
 
-## Project story
+## 📖 Project story
 
 This repository started as a small prototype that downloaded a hand model and stopped there.
 The original model URL is no longer available, and a download alone is not an application.
@@ -18,7 +18,7 @@ HandTrack is the full rebuild: model management, camera capture, landmark infere
 classification, temporal smoothing, a live HUD, keyboard controls, recording, tests, packaging,
 and CI.
 
-## Features
+## ✨ Features
 
 - Real-time tracking of up to two hands with the MediaPipe Hand Landmarker.
 - 21 landmarks per hand, including relative depth, rendered as a colored skeleton.
@@ -32,7 +32,7 @@ and CI.
 - Graceful camera and model errors with actionable messages.
 - Unit tests for geometry, gesture rules, smoothing, configuration, and model handling.
 
-## Supported gestures
+## 👋 Supported gestures
 
 | Gesture | Shape |
 | --- | --- |
@@ -48,7 +48,7 @@ and CI.
 The classifier is intentionally geometry-based rather than model-based: it is deterministic,
 fast, easy to debug, and simple to extend with your own gestures.
 
-## How it works
+## ⚙️ How it works
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ flowchart LR
 5. OpenCV draws the skeleton, the gesture label, and the HUD, then displays the frame.
 6. Screenshots and recordings are written to `captures/`.
 
-## Requirements
+## 🧰 Requirements
 
 - Python 3.10 or newer.
 - A webcam.
@@ -83,7 +83,7 @@ flowchart LR
 MediaPipe, OpenCV, and NumPy are installed from `requirements.txt`. The application runs on the
 CPU and does not require a dedicated GPU.
 
-## Installation
+## 📦 Installation
 
 ```bash
 git clone https://github.com/kolusukarthik94-source/handtracking.git
@@ -116,7 +116,7 @@ For an editable install with the `handtracking` console command:
 pip install -e .
 ```
 
-## Quick start
+## 🚀 Quick start
 
 ```bash
 python -m handtracking
@@ -132,7 +132,7 @@ python -m handtracking --download-model
 
 A preview window opens. Hold one or two hands in view. Press `Q` or `Esc` to quit.
 
-## Command-line options
+## ⌨️ Command-line options
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ python -m handtracking --max-hands 1 --smoothing-window 9
 python -m handtracking --record
 ```
 
-## Keyboard controls
+## 🎛️ Keyboard controls
 
 | Key | Action |
 | --- | --- |
@@ -176,7 +176,7 @@ python -m handtracking --record
 | `M` | Toggle the mirror view |
 | `H` | Toggle the keyboard reference |
 
-## Output
+## 📤 Output
 
 Screenshots and recordings are written to `captures/` with timestamped names:
 
@@ -189,7 +189,7 @@ captures/
 Recording includes the skeleton, gesture labels, and HUD, so the saved video matches the
 on-screen preview.
 
-## Project structure
+## 🗂️ Project structure
 
 ```text
 handtracking/
@@ -211,7 +211,7 @@ handtracking/
   requirements.txt     runtime dependencies
 ```
 
-## Gesture engine details
+## 🧠 Gesture engine details
 
 The classifier uses normalized coordinates, so it does not depend on the camera resolution or
 on where the hand appears in the frame.
@@ -225,7 +225,7 @@ on where the hand appears in the frame.
 
 This design keeps the rules readable, testable without a camera, and easy to replace or extend.
 
-## Performance tips
+## ⚡ Performance tips
 
 - Lower `--width` and `--height` on slower machines. `960x540` is a good balance.
 - Set `--max-hands 1` when only one hand needs tracking.
@@ -234,34 +234,34 @@ This design keeps the rules readable, testable without a camera, and easy to rep
 - Raise confidence thresholds if the detector is picking up false positives; lower them if it
   loses the hand too easily.
 
-## Troubleshooting
+## 🛠️ Troubleshooting
 
-**The camera does not open**
+### 📷 The camera does not open
 
 Close other camera applications, check operating-system camera permissions, and try another
 index with `--camera 1` or `--camera 2`.
 
-**The model download fails**
+### 🌐 The model download fails
 
 Check the network connection and proxy settings, then retry. You can also download the bundle
 manually from the URL in `handtracking/model.py` and pass it with `--model PATH`.
 
-**No window appears**
+### 🪟 No window appears
 
 The application needs a desktop session with OpenCV GUI support. It is not designed for
 headless servers or remote shells without display forwarding.
 
-**The preview is slow**
+### 🐢 The preview is slow
 
 Reduce the requested resolution, track one hand, or close background applications competing
 for the camera or CPU.
 
-**The handedness label looks reversed**
+### 🔁 The handedness label looks reversed
 
 MediaPipe assumes a mirrored selfie view. HandTrack mirrors by default and adjusts labels when
 the mirror is disabled. If you process frames elsewhere, apply the same convention.
 
-## Development
+## 🧪 Development
 
 Install the development tools:
 
@@ -285,7 +285,7 @@ The test suite covers the camera-free core: landmark geometry, gesture classific
 smoothing, configuration validation, model handling, and session statistics. CI runs the tests
 on Python 3.10, 3.11, and 3.12.
 
-## Roadmap
+## 🗺️ Roadmap
 
 - [ ] Custom gesture definitions loaded from a configuration file.
 - [ ] Two-hand interaction events and gesture triggers.
@@ -293,12 +293,12 @@ on Python 3.10, 3.11, and 3.12.
 - [ ] Optional packaged desktop build.
 - [ ] Browser demo using the MediaPipe web runtime.
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - [MediaPipe](https://developers.google.com/mediapipe) for the Hand Landmarker model and runtime.
 - [OpenCV](https://opencv.org/) for capture, drawing, and video output.
 - The open-source computer-vision community for the landmark layout and gesture conventions.
 
-## License
+## 📄 License
 
 MIT. See [LICENSE](LICENSE).
