@@ -204,7 +204,7 @@ handtracking/
     cli.py             argument parsing and error handling
     config.py          validated application settings
     gestures.py        configurable gesture engine, rules, and temporal smoothing
-    landmarks.py       geometry over the 21-point layout
+    landmarks.py       geometry and reusable hand feature extraction
     metrics.py         latency and memory measurement helpers
     model.py           atomic model download and validation
     recording.py       screenshot and video writers
@@ -231,6 +231,9 @@ on where the hand appears in the frame.
 - A thumbs-up also requires the thumb tip to sit above the wrist in image coordinates.
 - A `GestureSmoother` keeps a short history per hand and returns the majority label only when
   it has enough votes.
+- `extract_features(points)` returns a `HandFeatures` snapshot (finger states, palm size,
+  pinch ratio, pinch and thumbs-up flags, extended finger names/count, hand center) while
+  measuring palm size once; the gesture engine consumes it directly.
 
 This design keeps the rules readable, testable without a camera, and easy to replace or extend.
 

@@ -37,6 +37,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Reusable feature extraction in `handtracking.landmarks`: `HandFeatures`
+  (finger states, palm size, pinch ratio, pinch/thumbs-up flags, extended finger
+  names/count, hand center) built by `extract_features()` with a single palm-size
+  measurement; the gesture engine now classifies from these features.
 
 ### Security
 

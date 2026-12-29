@@ -15,9 +15,9 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Generic, Literal, TypeVar, cast
 
-from .landmarks import Point, finger_states, pinch_ratio, thumb_points_up
+from .landmarks import DEFAULT_PINCH_THRESHOLD, Point, extract_features
 
-PINCH_THRESHOLD = 0.35
+PINCH_THRESHOLD = DEFAULT_PINCH_THRESHOLD
 CONFIG_VERSION = 1
 
 FingerRequirement = Literal["extended", "folded", "any"]
@@ -302,16 +302,12 @@ class GestureEngine:
 
     def predict(self, points: Sequence[Point]) -> GesturePrediction:
         """Classify one hand from its 21 normalized landmarks."""
-        if len(points) < 21:
-            raise ValueError("expected 21 hand landmarks")
-        states = finger_states(points)
-        pinching = pinch_ratio(points) < self._pinch_threshold
-        thumb_pointing_up = thumb_points_up(points)
+        features = extract_features(points, pinch_threshold=self._pinch_threshold)
         for rule in self._rules:
             if rule.matches(
-                states,
-                pinching=pinching,
-                thumb_pointing_up=thumb_pointing_up,
+                features.fingers,
+                pinching=features.pinch,
+                thumb_pointing_up=features.thumb_up,
             ):
                 return GesturePrediction(rule.name)
         return GesturePrediction(self._unknown_label)
