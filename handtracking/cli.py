@@ -35,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  handtracking\n"
             "  handtracking --camera 1 --width 960 --height 540\n"
             "  handtracking --max-hands 1 --no-mirror\n"
+            "  handtracking --gestures examples/custom_gestures.json\n"
             "  handtracking --download-model\n"
         ),
     )
@@ -84,6 +85,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_OUTPUT_DIR,
         help="directory for screenshots and recordings",
+    )
+    parser.add_argument(
+        "--gestures",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="JSON file with custom gesture definitions (default: built-in rules)",
     )
     parser.add_argument("--no-mirror", action="store_true", help="disable the selfie-view mirror")
     parser.add_argument("--no-hud", action="store_true", help="hide the status panel")
@@ -141,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
             record=args.record,
             model_path=args.model,
             output_dir=args.output_dir,
+            gesture_config=args.gestures,
         )
 
         from .app import run

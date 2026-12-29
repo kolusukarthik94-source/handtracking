@@ -56,6 +56,7 @@ def test_render_helpers_draw_on_frames() -> None:
     landmarks = tuple(Point(0.5, 0.5) for _ in range(21))
 
     draw_hand(frame, HandVisual(landmarks, "Right", 0.95, Gesture.OPEN_PALM))
+    draw_hand(frame, HandVisual(landmarks, "Left", 0.8, "Custom gesture"))
     draw_hud(
         frame,
         fps=30.0,
