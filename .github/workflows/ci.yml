@@ -113,7 +113,7 @@ jobs:
       - name: Install headless runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libglib2.0-0
+          sudo apt-get install -y --no-install-recommends libegl1 libgles2 libgl1 libglib2.0-0
 
       - name: Install runtime dependencies
         run: |

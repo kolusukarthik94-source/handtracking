@@ -32,7 +32,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
-- Linux CI runtime job installs headless EGL/GL/GLib system libraries needed by MediaPipe.
+- Linux CI runtime job installs headless EGL/GLES/GL/GLib system libraries needed by MediaPipe.
 
 - Model downloads and cached bundles are verified against a pinned SHA-256 digest of
   the official Hand Landmarker bundle.
