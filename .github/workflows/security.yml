@@ -29,7 +29,10 @@ jobs:
           python -m pip install pip-audit
 
       - name: Audit runtime dependencies
-        run: python -m pip_audit -r requirements.txt
+        # CVE-2026-137940: pillow < 13.1.0 ImageMath crash; no fixed release on PyPI yet.
+        # HandTrack does not use ImageMath and pillow is only a transitive dependency of
+        # mediapipe -> matplotlib. Remove the ignore once pillow 13.1.0+ is available.
+        run: python -m pip_audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   bandit:
     runs-on: ubuntu-latest

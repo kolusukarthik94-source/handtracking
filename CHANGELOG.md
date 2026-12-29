@@ -27,6 +27,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Model download URLs must use HTTPS.
 - CI actions are pinned to commit SHAs with least-privilege permissions.
+- Fixed invalid `project.authors` metadata so source and wheel builds succeed; CI now
+  builds and checks the distribution artifacts.
+
+### Fixed
+
+- Linux CI runtime job installs headless EGL/GL/GLib system libraries needed by MediaPipe.
 
 - Model downloads and cached bundles are verified against a pinned SHA-256 digest of
   the official Hand Landmarker bundle.

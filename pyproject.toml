@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Karthik", url = "https://github.com/kolusukarthik94-source" }
+  { name = "Karthik" }
 ]
 keywords = [
   "computer-vision",
