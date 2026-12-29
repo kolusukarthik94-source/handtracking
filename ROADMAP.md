@@ -812,7 +812,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **0 of 61 proposed tasks completed (0%)**
+Status: **7 of 61 proposed tasks completed (11%)**
 
 ### Phase 0 — Baseline (0/4)
 
@@ -821,16 +821,16 @@ Status: **0 of 61 proposed tasks completed (0%)**
 - [ ] Verify webcam runtime
 - [ ] Record baseline performance
 
-### Phase 1 — Open-source foundation (0/8)
+### Phase 1 — Open-source foundation (7/8)
 
-- [ ] Verify licensing and copyright
-- [ ] Add contribution guidelines
-- [ ] Add code of conduct
-- [ ] Add security and privacy policies
-- [ ] Add third-party notices
-- [ ] Add issue and PR templates
+- [x] Verify licensing and copyright
+- [x] Add contribution guidelines
+- [x] Add code of conduct
+- [x] Add security and privacy policies
+- [x] Add third-party notices
+- [x] Add issue and PR templates
 - [ ] Configure GitHub topics and labels
-- [ ] Document public roadmap
+- [x] Document public roadmap
 
 ### Phase 2 — Architecture (0/6)
 

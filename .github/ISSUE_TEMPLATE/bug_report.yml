@@ -1,0 +1,97 @@
+name: Bug report
+description: Report a reproducible defect in HandTrack.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        Please do not use this form for security vulnerabilities — see
+        [SECURITY.md](https://github.com/kolusukarthik94-source/handtracking/blob/main/SECURITY.md).
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      options:
+        - label: I searched existing issues and this has not been reported yet.
+          required: true
+        - label: I am using the latest release or `main`.
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `python -m handtracking ...`
+        2. Do ...
+        3. See ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output and logs
+      description: Paste the full output. Re-run with `--log-level DEBUG` for more detail.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - HandTrack version (`handtracking --version`):
+        - Operating system:
+        - Python version:
+        - Install method (`pip install -e .`, `python -m handtracking` from source, ...):
+        - MediaPipe / OpenCV / NumPy versions (`pip show mediapipe opencv-python numpy`):
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Camera capture
+        - Hand tracking / landmarks
+        - Gesture recognition / smoothing
+        - Rendering / HUD
+        - Screenshots / recording
+        - Model download / validation
+        - CLI / configuration
+        - Packaging / installation
+        - CI / tooling
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: camera
+    attributes:
+      label: Camera and settings (if relevant)
+      placeholder: "camera 0, 1280x720, max-hands 2, HUD on"
+    validations:
+      required: false

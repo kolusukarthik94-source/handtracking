@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/kolusukarthik94-source/handtracking/security/advisories/new
+    about: Report security issues privately. Do not open a public issue.
+  - name: Usage help
+    url: https://github.com/kolusukarthik94-source/handtracking/blob/main/README.md
+    about: Setup instructions and troubleshooting are in the README.
