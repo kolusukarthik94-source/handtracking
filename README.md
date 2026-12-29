@@ -304,6 +304,15 @@ video recording. CI runs linting, type checking, unit tests with an 85% core cov
 cross-platform unit tests (Windows and macOS), a runtime job, a package build check, and
 security scans (pip-audit, Bandit, Gitleaks).
 
+Performance benchmarks live in `benchmarks/` and are documented, with a recorded
+baseline and methodology, in [docs/benchmarks.md](docs/benchmarks.md). Quick start:
+
+```bash
+python benchmarks/gesture_benchmark.py
+python benchmarks/tracking_benchmark.py
+python benchmarks/inference_benchmark.py --max-hands 2   # needs runtime deps + model
+```
+
 ## 🗺️ Roadmap
 
 - [ ] Custom gesture definitions loaded from a configuration file.

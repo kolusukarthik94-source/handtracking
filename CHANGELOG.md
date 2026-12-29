@@ -22,6 +22,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   runtime integration tests, and package build verification.
 - Security workflow running pip-audit, Bandit, and Gitleaks; Dependabot configuration;
   pre-commit hooks; mypy, pytest-cov, pip-audit, bandit, and pre-commit dev dependencies.
+- `handtracking.metrics`: latency statistics, benchmark timing, memory sampling helpers.
+- Benchmark scripts under `benchmarks/` (`inference_benchmark.py`,
+  `gesture_benchmark.py`, `tracking_benchmark.py`) with JSON output, plus runtime CI
+  smoke checks.
+- `docs/benchmarks.md` with methodology and a recorded baseline (inference, render
+  pipeline, synthetic gesture consistency, tracking throughput, startup time).
 
 ### Security
 
