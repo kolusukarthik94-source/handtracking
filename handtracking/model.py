@@ -185,7 +185,14 @@ def _download_lock(
     while True:
         try:
             fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
-        except FileExistsError:
+        except OSError as exc:
+            # Windows can report a lock file that is being deleted as access denied
+            # instead of "already exists"; treat both as contention.
+            contention = isinstance(exc, FileExistsError) or (
+                isinstance(exc, PermissionError) and os.name == "nt"
+            )
+            if not contention:
+                raise
             if _lock_is_stale(lock_path, stale_after):
                 logger.warning("Removing stale model download lock %s", lock_path)
                 lock_path.unlink(missing_ok=True)

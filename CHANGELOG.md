@@ -37,6 +37,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Fixed a Windows-only race in the model download lock: acquiring the lock while another
+  process deletes it can raise `PermissionError` ("access denied") instead of
+  `FileExistsError`; both are now treated as contention, eliminating a flaky failure in
+  `test_concurrent_download_waits_for_lock`.
 - Reusable feature extraction in `handtracking.landmarks`: `HandFeatures`
   (finger states, palm size, pinch ratio, pinch/thumbs-up flags, extended finger
   names/count, hand center) built by `extract_features()` with a single palm-size
