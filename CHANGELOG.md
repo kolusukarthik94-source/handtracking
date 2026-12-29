@@ -28,6 +28,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   smoke checks.
 - `docs/benchmarks.md` with methodology and a recorded baseline (inference, render
   pipeline, synthetic gesture consistency, tracking throughput, startup time).
+- Configurable gesture engine: declarative `GestureRule` definitions, validated
+  `GestureEngine.from_dict`/`from_json` loading (JSON config `version: 1`),
+  `GesturePrediction`, and clear `GestureConfigError` diagnostics. Built-in gestures
+  are expressed with the same ordered rule model.
+- `--gestures PATH` CLI option (and `AppConfig.gesture_config`) to run the application
+  with custom gesture definitions; unknown rules fall back to a configurable
+  `unknown_label`. `GestureSmoother` is now generic over label types and
+  `HandVisual.gesture` accepts custom labels.
+- `examples/custom_gestures.json` sample configuration and gesture-engine tests.
 
 ### Security
 

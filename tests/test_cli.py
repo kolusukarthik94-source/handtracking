@@ -29,6 +29,7 @@ def test_parser_defaults() -> None:
     assert args.smoothing_window == 5
     assert args.model == cli.DEFAULT_MODEL_PATH
     assert args.output_dir == cli.DEFAULT_OUTPUT_DIR
+    assert args.gestures is None
     assert args.no_mirror is False
     assert args.no_hud is False
     assert args.record is False
@@ -191,6 +192,39 @@ def test_run_builds_config_from_arguments(monkeypatch: pytest.MonkeyPatch) -> No
     assert config.show_hud is False
     assert config.record is True
     assert config.output_dir == Path("out")
+    assert config.gesture_config is None
+
+
+def test_custom_gesture_config_is_passed_to_app(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rules_file = tmp_path / "gestures.json"
+    rules_file.write_text(
+        '{"gestures": [{"name": "Rock", "index": "folded"}]}',
+        encoding="utf-8",
+    )
+    received: dict[str, object] = {}
+
+    def fake_run(config: object) -> None:
+        received["config"] = config
+
+    _install_fake_app(monkeypatch, fake_run)
+
+    assert cli.main(["--gestures", str(rules_file)]) == 0
+    config = received["config"]
+    assert config.gesture_config == rules_file  # type: ignore[attr-defined]
+
+
+def test_missing_gesture_config_returns_one(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
+        code = cli.main(["--gestures", str(tmp_path / "missing.json")])
+
+    assert code == 1
+    assert "gesture config file not found" in caplog.text
 
 
 def test_interrupt_returns_130(monkeypatch: pytest.MonkeyPatch) -> None:

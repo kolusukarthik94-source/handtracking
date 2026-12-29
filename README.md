@@ -147,6 +147,7 @@ A preview window opens. Hold one or two hands in view. Press `Q` or `Esc` to qui
 | `--smoothing-window N` | `5` | Frames used by the majority vote |
 | `--model PATH` | `models/hand_landmarker.task` | Model bundle location |
 | `--output-dir DIR` | `captures` | Screenshot and video directory |
+| `--gestures PATH` | built-in rules | JSON file with custom gesture definitions |
 | `--no-mirror` | off | Disable the selfie-view mirror |
 | `--no-hud` | off | Hide the status panel |
 | `--record` | off | Start recording immediately |
@@ -165,6 +166,9 @@ python -m handtracking --max-hands 1 --smoothing-window 9
 
 # Record from the moment the window opens
 python -m handtracking --record
+
+# Use custom gesture rules from a JSON file
+python -m handtracking --gestures examples/custom_gestures.json
 ```
 
 ## 🎛️ Keyboard controls
@@ -199,14 +203,18 @@ handtracking/
     app.py             camera loop, controls, recording orchestration
     cli.py             argument parsing and error handling
     config.py          validated application settings
-    gestures.py        gesture rules and temporal smoothing
+    gestures.py        configurable gesture engine, rules, and temporal smoothing
     landmarks.py       geometry over the 21-point layout
+    metrics.py         latency and memory measurement helpers
     model.py           atomic model download and validation
     recording.py       screenshot and video writers
     render.py          skeleton, labels, HUD, and help overlay
     session.py         session statistics
     tracker.py         MediaPipe Hand Landmarker wrapper
-  tests/               unit tests for the camera-free logic
+  benchmarks/          reproducible performance benchmark scripts
+  docs/benchmarks.md   benchmark methodology and recorded baseline
+  examples/            example custom gesture definitions
+  tests/               unit and integration tests
   .github/workflows/   CI matrix for Python 3.10-3.12
   pyproject.toml       packaging, dependencies, and tooling
   requirements.txt     runtime dependencies
@@ -225,6 +233,69 @@ on where the hand appears in the frame.
   it has enough votes.
 
 This design keeps the rules readable, testable without a camera, and easy to replace or extend.
+
+### Custom gesture definitions
+
+Pass `--gestures path/to/gestures.json` to replace the built-in rules with declarative
+definitions (see `examples/custom_gestures.json`):
+
+```json
+{
+  "version": 1,
+  "pinch_threshold": 0.35,
+  "unknown_label": "Unknown",
+  "gestures": [
+    {"name": "Pinch", "pinch": true},
+    {
+      "name": "Paper",
+      "index": "extended",
+      "middle": "extended",
+      "ring": "extended",
+      "pinky": "extended"
+    },
+    {
+      "name": "Thumbs up",
+      "thumb": "extended",
+      "thumb_up": true,
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    },
+    {
+      "name": "Rock",
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    }
+  ]
+}
+```
+
+- Rules are evaluated in order; the first matching rule wins.
+- Per-finger constraints `thumb`, `index`, `middle`, `ring`, `pinky` accept
+  `"extended"`, `"folded"` or `"any"` (the default).
+- `pinch` and `thumb_up` are optional boolean feature checks.
+- Every rule needs a unique `name` plus at least one condition, and rule names must
+  differ from `unknown_label`.
+- `pinch_threshold` must be greater than 0 and at most 1; `version` must be `1`.
+- Unmatched poses receive `unknown_label`; malformed JSON, unknown keys, and invalid
+  values fail with a clear error.
+
+The same engine is available from Python:
+
+```python
+from handtracking.gestures import GestureEngine
+
+engine = GestureEngine.from_json("examples/custom_gestures.json")
+prediction = engine.predict(landmarks)
+print(prediction.label)
+```
+
+`GestureEngine()` (or `GestureEngine.default()`) uses the built-in seven gestures.
+`classify_gesture()` keeps its original behavior and return type, and `GestureSmoother`
+can smooth custom string labels with `GestureSmoother[str](window, unknown=engine.unknown_label)`.
 
 ## ⚡ Performance tips
 

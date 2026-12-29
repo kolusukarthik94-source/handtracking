@@ -27,10 +27,16 @@ class AppConfig:
     record: bool = False
     model_path: Path = DEFAULT_MODEL_PATH
     output_dir: Path = DEFAULT_OUTPUT_DIR
+    gesture_config: Path | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "model_path", Path(self.model_path))
         object.__setattr__(self, "output_dir", Path(self.output_dir))
+        if self.gesture_config is not None:
+            gesture_path = Path(self.gesture_config)
+            if not gesture_path.is_file():
+                raise ValueError(f"gesture config file not found: {gesture_path}")
+            object.__setattr__(self, "gesture_config", gesture_path)
 
         if self.camera_index < 0:
             raise ValueError("camera_index must be zero or greater")
