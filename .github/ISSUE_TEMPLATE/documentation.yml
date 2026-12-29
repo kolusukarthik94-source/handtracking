@@ -1,0 +1,35 @@
+name: Documentation improvement
+description: Report missing, outdated, or confusing documentation.
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is the documentation issue?
+      placeholder: "README.md, troubleshooting section; ROADMAP.md; docstring in handtracking/model.py"
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong or missing?
+      description: Quote the current text or describe the gap.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change or content
+      description: What should it say instead? A rough draft is fine.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to open a pull request for this.

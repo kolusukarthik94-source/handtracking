@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use HandTrack in your research or software, please cite it as below."
+type: software
+title: "HandTrack"
+abstract: "Real-time hand tracking, 21-point landmark visualization, and gesture recognition with MediaPipe and OpenCV."
+authors:
+  - name: "Karthik"
+    alias: "kolusukarthik94-source"
+    website: "https://github.com/kolusukarthik94-source"
+version: "1.0.0"
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/kolusukarthik94-source/handtracking"
+url: "https://github.com/kolusukarthik94-source/handtracking"
+keywords:
+  - computer-vision
+  - gesture-recognition
+  - hand-tracking
+  - human-computer-interaction
+  - mediapipe
+  - opencv
+  - python

@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to HandTrack are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `ROADMAP.md` describing the long-term development plan.
+- Open-source community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
+  `PRIVACY.md`, `SUPPORT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff`.
+- GitHub issue templates and a pull request template.
+
+## [1.0.0] - 2026-12-03
+
+### Added
+
+- Real-time webcam hand tracking for up to two hands using the MediaPipe Hand Landmarker.
+- 21-point skeleton rendering with handedness, confidence, and gesture labels.
+- Rule-based classification of seven gestures plus `Unknown`: Open palm, Fist, Peace,
+  Pointing, Thumbs up, Pinch, OK.
+- Majority-vote temporal gesture smoothing.
+- Live HUD with FPS, hand count, active gestures, session time, and recording status.
+- Screenshot capture (`S`) and annotated MP4 recording (`R`, `--record`).
+- Automatic atomic download of the Hand Landmarker model bundle.
+- Command-line configuration for camera, resolution, confidences, smoothing, model path,
+  and output directory.
+- Unit tests for landmark geometry, gesture rules, smoothing, configuration, model
+  handling, and session statistics.
+- GitHub Actions CI on Python 3.10–3.12 (tests, Ruff lint, byte-compilation).
+- MIT License.
+
+[Unreleased]: https://github.com/kolusukarthik94-source/handtracking/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/kolusukarthik94-source/handtracking/releases/tag/v1.0.0

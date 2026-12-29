@@ -1,0 +1,62 @@
+name: Performance report
+description: Report slow preview, high CPU/RAM use, startup delays, or gesture latency.
+title: "perf: "
+labels: ["performance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Performance reports are most useful with real measurements. Estimate as little as
+        possible and state what you measured.
+
+  - type: textarea
+    id: symptom
+    attributes:
+      label: What is slow or heavy?
+      description: Describe the symptom (FPS, lag, startup time, CPU, RAM, gesture response).
+    validations:
+      required: true
+
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Measurements
+      placeholder: |
+        - Average FPS:
+        - Frame time / inference latency (if measured):
+        - Gesture response delay (if measured):
+        - CPU average / peak:
+        - RAM average / peak:
+        - How measured (HUD, Task Manager, profiler, ...):
+    validations:
+      required: true
+
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Test conditions
+      placeholder: |
+        - Command used:
+        - Resolution and max-hands:
+        - HUD on/off, mirror on/off:
+        - Number of hands in view:
+        - Hardware (CPU, GPU, RAM):
+        - Operating system and Python version:
+        - MediaPipe / OpenCV / NumPy versions:
+    validations:
+      required: true
+
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Comparison with similar setups (if any)
+      description: For example single-hand vs two-hand mode, or different resolutions.
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+    validations:
+      required: false
