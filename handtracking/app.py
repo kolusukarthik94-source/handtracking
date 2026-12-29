@@ -101,13 +101,13 @@ def _run_loop(config: AppConfig, capture: cv2.VideoCapture, tracker: HandTracker
             gestures: list[str] = []
             active_hands: set[str] = set()
             for index, observation in enumerate(observations):
-                key = (
+                hand_key = (
                     observation.handedness
                     if observation.handedness != "Unknown"
                     else f"hand-{index}"
                 )
-                active_hands.add(key)
-                smoother = smoothers.setdefault(key, GestureSmoother(config.smoothing_window))
+                active_hands.add(hand_key)
+                smoother = smoothers.setdefault(hand_key, GestureSmoother(config.smoothing_window))
                 gesture = smoother.update(classify_gesture(observation.landmarks))
                 handedness = _display_handedness(observation.handedness, mirror)
                 visuals.append(
@@ -115,9 +115,9 @@ def _run_loop(config: AppConfig, capture: cv2.VideoCapture, tracker: HandTracker
                 )
                 gestures.append(gesture.value)
 
-            for key in tuple(smoothers):
-                if key not in active_hands:
-                    del smoothers[key]
+            for hand_key in tuple(smoothers):
+                if hand_key not in active_hands:
+                    del smoothers[hand_key]
 
             stats.observe(len(visuals), gestures)
 

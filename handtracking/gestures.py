@@ -38,9 +38,7 @@ def classify_gesture(
         raise ValueError("expected 21 hand landmarks")
 
     states = finger_states(points)
-    extended_count = sum(
-        (states["index"], states["middle"], states["ring"], states["pinky"])
-    )
+    extended_count = sum((states["index"], states["middle"], states["ring"], states["pinky"]))
     pinching = pinch_ratio(points) < pinch_threshold
 
     if pinching:

@@ -57,12 +57,33 @@ python -m pip install -r requirements.txt
 Run the same checks as CI before opening a pull request:
 
 ```bash
-python -m pytest
+python -m pytest -m "not integration"
 python -m ruff check .
+python -m ruff format --check .
+python -m mypy
 python -m compileall -q handtracking
 ```
 
-CI runs these on Python 3.10, 3.11, and 3.12. All three must pass.
+CI runs the unit tests on Python 3.10, 3.11, and 3.12, enforces an 85% coverage gate on
+the core logic modules (`cli`, `config`, `gestures`, `landmarks`, `model`, `session`),
+lints, format-checks and type-checks the code, builds the package, and runs the runtime
+integration tests separately.
+
+If you touch runtime code (`tracker.py`, `render.py`, `recording.py`, `app.py`), also run
+the integration tests after installing the runtime dependencies and downloading the model:
+
+```bash
+pip install -r requirements.txt
+python -m handtracking --download-model
+python -m pytest tests/integration -m integration
+```
+
+You can run the same quick checks automatically before each commit:
+
+```bash
+pip install pre-commit
+pre-commit install
+``` All three must pass.
 
 ## Coding standards
 
@@ -72,7 +93,8 @@ CI runs these on Python 3.10, 3.11, and 3.12. All three must pass.
   uses `from __future__ import annotations`.
 - Write docstrings for public modules, classes, and functions.
 - Follow the Ruff configuration in `pyproject.toml` (line length 100, rules
-  `E`, `F`, `I`, `UP`, `B`, `SIM`).
+  `E`, `F`, `I`, `UP`, `B`, `SIM`) and run `ruff format` on files you change.
+- Keep `mypy` clean; the package is checked with `disallow_untyped_defs`.
 - Prefer small, focused functions and composition over inheritance.
 - Do not add runtime dependencies without discussing the need in an issue first.
 - Never commit downloaded models (`models/`), recordings (`captures/`), environments,
