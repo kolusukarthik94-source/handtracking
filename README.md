@@ -123,8 +123,9 @@ python -m handtracking
 ```
 
 On the first run, HandTrack downloads the official Hand Landmarker bundle (about 8 MB) to
-`models/hand_landmarker.task`. The file is cached locally and ignored by Git. To download it
-ahead of time:
+`models/hand_landmarker.task`. The download is verified against a pinned SHA-256 checksum,
+cached locally, and ignored by Git. A cached bundle that fails verification is replaced
+automatically. To download it ahead of time:
 
 ```bash
 python -m handtracking --download-model
@@ -243,8 +244,11 @@ index with `--camera 1` or `--camera 2`.
 
 ### 🌐 The model download fails
 
-Check the network connection and proxy settings, then retry. You can also download the bundle
-manually from the URL in `handtracking/model.py` and pass it with `--model PATH`.
+Check the network connection and proxy settings, then retry. Downloads are attempted up to
+three times with a timeout, and must match the pinned SHA-256 checksum. If a cached file is
+corrupted, HandTrack replaces it automatically; pass `--force-download` to force a fresh
+copy. You can also download the bundle manually from the URL in `handtracking/model.py` and
+pass it with `--model PATH`; the file must match the same checksum.
 
 ### 🪟 No window appears
 

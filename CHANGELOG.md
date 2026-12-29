@@ -13,6 +13,18 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Open-source community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
   `PRIVACY.md`, `SUPPORT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff`.
 - GitHub issue templates and a pull request template.
+- Model download metadata sidecar (`<model>.metadata.json`) recording source URL,
+  version, SHA-256, size, and download time.
+
+### Security
+
+- Model downloads and cached bundles are verified against a pinned SHA-256 digest of
+  the official Hand Landmarker bundle.
+- Model downloads enforce minimum and maximum size limits, bounded retries with
+  exponential backoff, per-attempt timeouts, a lock file against concurrent downloads,
+  stale-lock recovery, and atomic replacement with temporary-file cleanup.
+- Corrupted cached models are detected and replaced; a failed repair leaves the
+  existing file untouched.
 
 ## [1.0.0] - 2026-12-03
 

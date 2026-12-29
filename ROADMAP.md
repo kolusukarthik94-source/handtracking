@@ -207,8 +207,8 @@ Recommended tools: Ruff (lint/format), Pytest, Mypy, Coverage.py, Pre-commit.
 
 ### 3.1 Model downloading
 
-Current validation (`handtracking/model.py`) relies on a minimum file size only. Improve it
-with:
+Validation in `handtracking/model.py` previously relied on minimum file size only; the
+following improvements are now implemented (see [CHANGELOG.md](CHANGELOG.md)):
 
 - SHA-256 checksum verification against a trusted, separately pinned expected digest.
 - Download size validation and configurable limits.
@@ -812,7 +812,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **7 of 61 proposed tasks completed (11%)**
+Status: **11 of 61 proposed tasks completed (18%)**
 
 ### Phase 0 — Baseline (0/4)
 
@@ -821,7 +821,7 @@ Status: **7 of 61 proposed tasks completed (11%)**
 - [ ] Verify webcam runtime
 - [ ] Record baseline performance
 
-### Phase 1 — Open-source foundation (7/8)
+### Phase 1 — Open-source foundation (8/8)
 
 - [x] Verify licensing and copyright
 - [x] Add contribution guidelines
@@ -829,7 +829,7 @@ Status: **7 of 61 proposed tasks completed (11%)**
 - [x] Add security and privacy policies
 - [x] Add third-party notices
 - [x] Add issue and PR templates
-- [ ] Configure GitHub topics and labels
+- [x] Configure GitHub topics and labels
 - [x] Document public roadmap
 
 ### Phase 2 — Architecture (0/6)
@@ -841,11 +841,11 @@ Status: **7 of 61 proposed tasks completed (11%)**
 - [ ] Support validated external configuration files
 - [ ] Add shared types, exceptions and structured logging
 
-### Phase 3 — Security and reliability (0/6)
+### Phase 3 — Security and reliability (3/6)
 
-- [ ] Add SHA-256 verification for model downloads
-- [ ] Add bounded retries, timeouts, size limits and concurrency protection
-- [ ] Add corrupted model recovery and verified offline operation
+- [x] Add SHA-256 verification for model downloads
+- [x] Add bounded retries, timeouts, size limits and concurrency protection
+- [x] Add corrupted model recovery and verified offline operation
 - [ ] Add pip-audit, Bandit, Dependabot and Gitleaks
 - [ ] Harden runtime error handling (camera, resolution, disk, recording)
 - [ ] Document and verify privacy practices in `PRIVACY.md`

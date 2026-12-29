@@ -53,9 +53,12 @@ Out of scope:
 ## Known design notes
 
 - The MediaPipe Hand Landmarker model is downloaded at runtime from Google's MediaPipe
-  model storage. At version 1.0.0, validation checks the minimum file size only;
-  checksum verification is planned (see [ROADMAP.md](ROADMAP.md), Phase 3). Until
-  then, use a model you obtained yourself from a trusted source via `--model PATH` if
-  download integrity is a concern.
+  model storage. Downloads and cached files are verified against a pinned SHA-256 digest
+  (`fbc2a300...c7de1`, recorded in `handtracking/model.py` and cross-checked against
+  Google's object metadata when pinned). Downloads use bounded size limits, timeouts and
+  retries, a lock file to prevent concurrent downloads, and atomic replacement. A cached
+  bundle that fails verification is replaced; a failed repair leaves the existing file
+  untouched. A custom `--model PATH` must match the same digest, or pass a verified file
+  through the Python API with `expected_sha256=None` to opt out of the pin.
 - HandTrack processes camera frames locally. It sends no telemetry. See
   [PRIVACY.md](PRIVACY.md).
