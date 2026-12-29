@@ -62,3 +62,8 @@ Out of scope:
   through the Python API with `expected_sha256=None` to opt out of the pin.
 - HandTrack processes camera frames locally. It sends no telemetry. See
   [PRIVACY.md](PRIVACY.md).
+- Accepted dependency risk: `CVE-2026-137940` (Pillow < 13.1.0 `ImageMath` integer
+  overflow crash). Pillow is a transitive dependency (`mediapipe -> matplotlib`), the
+  project does not call `ImageMath`, and no patched Pillow release is available on PyPI
+  as of this change. CI `pip-audit` ignores this advisory with an explicit flag; the
+  ignore will be removed once Pillow 13.1.0+ ships (tracked in the repository issues).

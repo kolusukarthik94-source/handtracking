@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -235,7 +236,8 @@ def _download_once(
 ) -> None:
     digest = hashlib.sha256()
     written = 0
-    with urllib.request.urlopen(url, timeout=timeout) as response:
+    # Scheme is validated as https in ensure_model before this call.
+    with urllib.request.urlopen(url, timeout=timeout) as response:  # nosec B310
         total_header = response.headers.get("Content-Length")
         total = int(total_header) if total_header and total_header.isdigit() else None
         if total is not None and total > max_bytes:
@@ -250,9 +252,7 @@ def _download_once(
                     break
                 written += len(chunk)
                 if written > max_bytes:
-                    raise ModelIntegrityError(
-                        f"model download exceeded the {max_bytes}-byte limit"
-                    )
+                    raise ModelIntegrityError(f"model download exceeded the {max_bytes}-byte limit")
                 handle.write(chunk)
                 digest.update(chunk)
                 if progress is not None:
@@ -261,13 +261,10 @@ def _download_once(
             os.fsync(handle.fileno())
 
     if total is not None and written != total:
-        raise ModelIntegrityError(
-            f"model download was incomplete ({written} of {total} bytes)"
-        )
+        raise ModelIntegrityError(f"model download was incomplete ({written} of {total} bytes)")
     if written < min_bytes:
         raise ModelIntegrityError(
-            f"downloaded model is unexpectedly small ({written} bytes; "
-            f"minimum is {min_bytes})"
+            f"downloaded model is unexpectedly small ({written} bytes; minimum is {min_bytes})"
         )
     if expected_sha256 is not None:
         actual = digest.hexdigest()
@@ -290,9 +287,7 @@ def _download_with_retries(
     retry_delay: float,
 ) -> None:
     for attempt in range(1, attempts + 1):
-        temporary = path.with_name(
-            f"{path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.part"
-        )
+        temporary = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.part")
         try:
             _download_once(
                 url,
@@ -360,6 +355,8 @@ def ensure_model(
         poll_interval=poll_interval,
         stale_lock_seconds=stale_lock_seconds,
     )
+    if urlparse(url).scheme != "https":
+        raise ValueError("model download url must use https")
 
     path = Path(path).expanduser()
 

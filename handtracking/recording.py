@@ -29,7 +29,7 @@ class VideoRecorder:
 
     def __init__(self, directory: Path, fps: float, frame_size: tuple[int, int]) -> None:
         self._path = timestamped_path(directory, "handtracking", ".mp4")
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
         self._writer = cv2.VideoWriter(
             str(self._path),
             fourcc,

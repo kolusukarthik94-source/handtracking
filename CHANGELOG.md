@@ -15,8 +15,24 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - GitHub issue templates and a pull request template.
 - Model download metadata sidecar (`<model>.metadata.json`) recording source URL,
   version, SHA-256, size, and download time.
+- CLI tests covering options, config construction, exit codes, logging, and error paths.
+- Runtime integration tests for MediaPipe inference, rendering, screenshots, and video
+  recording (`tests/integration/`, marker `integration`).
+- CI jobs for lint/format/mypy, core coverage gate (85%), Windows/macOS unit tests,
+  runtime integration tests, and package build verification.
+- Security workflow running pip-audit, Bandit, and Gitleaks; Dependabot configuration;
+  pre-commit hooks; mypy, pytest-cov, pip-audit, bandit, and pre-commit dev dependencies.
 
 ### Security
+
+- Model download URLs must use HTTPS.
+- CI actions are pinned to commit SHAs with least-privilege permissions.
+- Fixed invalid `project.authors` metadata so source and wheel builds succeed; CI now
+  builds and checks the distribution artifacts.
+
+### Fixed
+
+- Linux CI runtime job installs headless EGL/GLES/GL/GLib system libraries needed by MediaPipe.
 
 - Model downloads and cached bundles are verified against a pinned SHA-256 digest of
   the official Hand Landmarker bundle.

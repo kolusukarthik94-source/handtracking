@@ -812,12 +812,12 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **11 of 61 proposed tasks completed (18%)**
+Status: **17 of 61 proposed tasks completed (28%)**
 
-### Phase 0 — Baseline (0/4)
+### Phase 0 — Baseline (2/4)
 
-- [ ] Verify existing source and commit history
-- [ ] Execute baseline tests
+- [x] Verify existing source and commit history
+- [x] Execute baseline tests
 - [ ] Verify webcam runtime
 - [ ] Record baseline performance
 
@@ -841,24 +841,24 @@ Status: **11 of 61 proposed tasks completed (18%)**
 - [ ] Support validated external configuration files
 - [ ] Add shared types, exceptions and structured logging
 
-### Phase 3 — Security and reliability (3/6)
+### Phase 3 — Security and reliability (4/6)
 
 - [x] Add SHA-256 verification for model downloads
 - [x] Add bounded retries, timeouts, size limits and concurrency protection
 - [x] Add corrupted model recovery and verified offline operation
-- [ ] Add pip-audit, Bandit, Dependabot and Gitleaks
+- [x] Add pip-audit, Bandit, Dependabot and Gitleaks
 - [ ] Harden runtime error handling (camera, resolution, disk, recording)
 - [ ] Document and verify privacy practices in `PRIVACY.md`
 
-### Phase 4 — Quality assurance (0/7)
+### Phase 4 — Quality assurance (3/7)
 
 - [ ] Add landmark geometry edge-case tests
 - [ ] Add gesture boundary and ambiguous-pose tests
 - [ ] Add tracking, smoothing and identity tests
-- [ ] Add model checksum and download-failure tests
+- [x] Add model checksum and download-failure tests
 - [ ] Add CLI, configuration and event tests
-- [ ] Add integration and model inference smoke tests
-- [ ] Add coverage reporting and CI quality gates
+- [x] Add integration and model inference smoke tests
+- [x] Add coverage reporting and CI quality gates
 
 ### Phase 5 — Core development (0/6)
 

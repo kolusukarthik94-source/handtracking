@@ -199,9 +199,7 @@ def test_transient_network_error_is_retried(
     _install(monkeypatch, fake)
     path = tmp_path / "hand_landmarker.task"
 
-    assert (
-        ensure_model(path, expected_sha256=_digest(payload), attempts=3, retry_delay=0) == path
-    )
+    assert ensure_model(path, expected_sha256=_digest(payload), attempts=3, retry_delay=0) == path
     assert len(fake.calls) == 2
     assert path.read_bytes() == payload
 
@@ -245,9 +243,7 @@ def test_server_http_error_is_retried(tmp_path: Path, monkeypatch: pytest.Monkey
     _install(monkeypatch, fake)
     path = tmp_path / "hand_landmarker.task"
 
-    assert (
-        ensure_model(path, expected_sha256=_digest(payload), attempts=2, retry_delay=0) == path
-    )
+    assert ensure_model(path, expected_sha256=_digest(payload), attempts=2, retry_delay=0) == path
     assert len(fake.calls) == 2
 
 
@@ -281,9 +277,7 @@ def test_stream_larger_than_limit_is_aborted(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_incomplete_download_is_rejected(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_incomplete_download_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     payload = _payload()
     fake = FakeUrlOpen(FakeResponse(payload, declared_size=len(payload) + 10))
     _install(monkeypatch, fake)
@@ -296,9 +290,7 @@ def test_incomplete_download_is_rejected(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_too_small_download_is_rejected(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_too_small_download_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     payload = b"small"
     fake = FakeUrlOpen(FakeResponse(payload))
     _install(monkeypatch, fake)
@@ -327,9 +319,7 @@ def test_corrupted_cached_model_is_replaced(
     assert len(fake.calls) == 1
 
 
-def test_failed_repair_keeps_existing_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_failed_repair_keeps_existing_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = tmp_path / "hand_landmarker.task"
     original = _payload()
     path.write_bytes(original)
@@ -452,6 +442,12 @@ def test_invalid_expected_digest_is_rejected(tmp_path: Path, digest: str) -> Non
         model_is_usable(tmp_path / "hand_landmarker.task", expected_sha256=digest)
 
 
+@pytest.mark.parametrize("url", ["http://example.com/model.task", "file:///tmp/model.task"])
+def test_non_https_url_is_rejected(tmp_path: Path, url: str) -> None:
+    with pytest.raises(ValueError, match="https"):
+        ensure_model(tmp_path / "hand_landmarker.task", url=url)
+
+
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -465,9 +461,7 @@ def test_invalid_expected_digest_is_rejected(tmp_path: Path, digest: str) -> Non
         {"stale_lock_seconds": -1},
     ],
 )
-def test_invalid_options_are_rejected(
-    tmp_path: Path, overrides: dict[str, object]
-) -> None:
+def test_invalid_options_are_rejected(tmp_path: Path, overrides: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         ensure_model(tmp_path / "hand_landmarker.task", **overrides)  # type: ignore[arg-type]
 

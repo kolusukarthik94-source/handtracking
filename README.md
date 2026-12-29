@@ -273,21 +273,36 @@ Install the development tools:
 pip install -r requirements-dev.txt
 ```
 
-Run the tests:
+Run the checks:
 
 ```bash
-python -m pytest
+python -m pytest -m "not integration"   # camera-free unit tests
+python -m ruff check .                   # lint
+python -m ruff format --check .          # formatting
+python -m mypy                           # static type checking
 ```
 
-Run the linter:
+Run the runtime integration tests (need the runtime dependencies and the verified model):
 
 ```bash
-ruff check .
+pip install -r requirements.txt
+python -m handtracking --download-model
+python -m pytest tests/integration -m integration
 ```
 
-The test suite covers the camera-free core: landmark geometry, gesture classification, temporal
-smoothing, configuration validation, model handling, and session statistics. CI runs the tests
-on Python 3.10, 3.11, and 3.12.
+Optional local quality checks:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+The unit test suite covers the camera-free core: landmark geometry, gesture classification,
+temporal smoothing, configuration validation, CLI behaviour, model handling, and session
+statistics. Integration tests exercise the MediaPipe tracker, rendering, screenshots, and
+video recording. CI runs linting, type checking, unit tests with an 85% core coverage gate,
+cross-platform unit tests (Windows and macOS), a runtime job, a package build check, and
+security scans (pip-audit, Bandit, Gitleaks).
 
 ## 🗺️ Roadmap
 
