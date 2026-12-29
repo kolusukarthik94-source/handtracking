@@ -812,14 +812,14 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **17 of 61 proposed tasks completed (28%)**
+Status: **20 of 61 proposed tasks completed (33%)**
 
-### Phase 0 — Baseline (2/4)
+### Phase 0 — Baseline (3/4)
 
 - [x] Verify existing source and commit history
 - [x] Execute baseline tests
 - [ ] Verify webcam runtime
-- [ ] Record baseline performance
+- [x] Record baseline performance (see `docs/benchmarks.md`; camera-dependent metrics not yet measured)
 
 ### Phase 1 — Open-source foundation (8/8)
 
@@ -888,14 +888,14 @@ Status: **17 of 61 proposed tasks completed (28%)**
 - [ ] Create robotics simulation integration
 - [ ] Add WebSocket API for external applications
 
-### Phase 8 — Distribution (0/6)
+### Phase 8 — Distribution (2/6)
 
 - [ ] Restructure README for new developers
 - [ ] Set up MkDocs documentation
-- [ ] Verify wheel and sdist builds with Twine checks
+- [x] Verify wheel and sdist builds with Twine checks
 - [ ] Check package name availability and publish to TestPyPI
 - [ ] Define semantic versioning and release process
-- [ ] Publish verified benchmark results
+- [x] Publish verified benchmark results
 
 ### Phase 9 — Community (0/5)
 

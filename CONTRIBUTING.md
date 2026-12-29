@@ -78,6 +78,10 @@ python -m handtracking --download-model
 python -m pytest tests/integration -m integration
 ```
 
+Performance-sensitive changes should include before/after numbers from the scripts in
+`benchmarks/` (see [docs/benchmarks.md](docs/benchmarks.md)) run on the same machine and
+settings, with hardware and package versions recorded.
+
 You can run the same quick checks automatically before each commit:
 
 ```bash

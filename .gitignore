@@ -18,6 +18,7 @@ env/
 # Runtime artifacts
 models/
 captures/
+benchmark-results/
 *.part
 *.task.lock
 
