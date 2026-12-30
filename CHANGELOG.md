@@ -83,6 +83,9 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Added `constraints.txt` with tested direct runtime, test, lint, security, and build
   tool versions for reproducible local and CI environments; all workflows and install
   instructions use `-c constraints.txt` while the library keeps permissive ranges.
+- Dependabot ignores major runtime dependency bumps (`mediapipe`, `numpy`,
+  `opencv-python`) so lower bounds in `pyproject.toml` stay permissive while
+  `constraints.txt` tracks the verified versions.
 - Added a CycloneDX software bill of materials (SBOM) job to the security workflow; the
   generated `sbom.cdx.json` is uploaded as the `sbom-cyclonedx` workflow artifact.
 - Model download URLs must use HTTPS.
