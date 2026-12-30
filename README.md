@@ -255,7 +255,7 @@ handtracking/
     render.py          skeleton, labels, HUD, and help overlay
     session.py         session statistics
     tracker.py         MediaPipe Hand Landmarker wrapper
-    types.py           shared framework-neutral data structures
+    types.py           shared types and MediaPipe-result conversion
   benchmarks/          reproducible performance benchmark scripts
   docs/benchmarks.md   benchmark methodology and recorded baseline
   examples/            example application configuration and gesture definitions

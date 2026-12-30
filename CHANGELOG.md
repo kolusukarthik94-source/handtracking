@@ -37,6 +37,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Added tracking, smoothing, and identity tests: duck-typed MediaPipe result
+  conversion extracted to ``observations_from_result`` in ``handtracking.types``
+  (missing handedness/category data, score handling, landmark conversion), smoother
+  vote thresholds, flicker rejection, tie retention, reset semantics, handedness-based
+  identity across detection-order changes, per-handedness history, and index-based
+  identity for unknown handedness.
 - Added gesture boundary and ambiguous-pose tests: strict pinch threshold boundary,
   custom threshold classification, pinch/OK priority over fist/open palm, thumbs-up
   requiring both an extended and raised thumb (otherwise Fist), thumb-independent
