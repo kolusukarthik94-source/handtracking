@@ -33,7 +33,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
 dependencies = [
-  "mediapipe>=0.10.14",
+  "mediapipe>=1.5.0",
   "numpy>=1.24",
   "opencv-python>=4.8"
 ]
