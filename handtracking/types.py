@@ -22,6 +22,15 @@ class HandObservation:
     score: float
 
 
+def hand_key(handedness: str, index: int) -> str:
+    """Return the stable per-hand key used for smoothing and event tracking.
+
+    The handedness label identifies a hand across frames; hands without a confident
+    label fall back to their detection index.
+    """
+    return handedness if handedness != "Unknown" else f"hand-{index}"
+
+
 def observations_from_result(result: object) -> list[HandObservation]:
     """Convert a MediaPipe-style detection result into neutral observations.
 

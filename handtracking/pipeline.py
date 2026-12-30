@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from .gestures import GestureEngine, GestureSmoother
 from .landmarks import Point
-from .types import GestureLabel, HandObservation
+from .types import GestureLabel, HandObservation, hand_key
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,12 +67,10 @@ class ProcessingPipeline:
         hands: list[TrackedHand] = []
         active_hands: set[str] = set()
         for index, observation in enumerate(observations):
-            hand_key = (
-                observation.handedness if observation.handedness != "Unknown" else f"hand-{index}"
-            )
-            active_hands.add(hand_key)
+            hand_key_value = hand_key(observation.handedness, index)
+            active_hands.add(hand_key_value)
             smoother = self._smoothers.setdefault(
-                hand_key,
+                hand_key_value,
                 GestureSmoother(
                     self._smoothing_window,
                     unknown=self._engine.unknown_label,
@@ -88,9 +86,9 @@ class ProcessingPipeline:
                     gesture=gesture,
                 )
             )
-        for hand_key in tuple(self._smoothers):
-            if hand_key not in active_hands:
-                del self._smoothers[hand_key]
+        for key in tuple(self._smoothers):
+            if key not in active_hands:
+                del self._smoothers[key]
         return FrameResult(tuple(hands))
 
     def reset(self) -> None:

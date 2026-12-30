@@ -347,3 +347,17 @@ def test_invalid_configuration_returns_one(caplog: pytest.LogCaptureFixture) -> 
 
     assert code == 1
     assert "width must be at least 320" in caplog.text
+
+
+def test_invalid_log_level_is_rejected() -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        cli.build_parser().parse_args(["--log-level", "LOUD"])
+    assert excinfo.value.code == 2
+
+
+def test_negative_camera_index_returns_one(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
+        code = cli.main(["--camera=-1"])
+
+    assert code == 1
+    assert "camera_index must be zero or greater" in caplog.text
