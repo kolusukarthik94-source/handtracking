@@ -59,8 +59,10 @@ jobs:
           python -m pytest -m "not integration"
           --cov=handtracking.cli
           --cov=handtracking.config
+          --cov=handtracking.exceptions
           --cov=handtracking.gestures
           --cov=handtracking.landmarks
+          --cov=handtracking.logging_config
           --cov=handtracking.metrics
           --cov=handtracking.model
           --cov=handtracking.pipeline

@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .exceptions import ConfigFileError
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "hand_landmarker.task"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "captures"
@@ -66,10 +68,6 @@ _APP_CONFIG_FIELDS = frozenset(
         "log_level",
     }
 )
-
-
-class ConfigFileError(ValueError):
-    """Raised when an external configuration file is missing or invalid."""
 
 
 @dataclass(frozen=True, slots=True)

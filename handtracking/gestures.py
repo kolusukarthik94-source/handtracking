@@ -15,6 +15,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Generic, Literal, TypeVar, cast
 
+from .exceptions import GestureConfigError
 from .landmarks import DEFAULT_PINCH_THRESHOLD, Point, extract_features
 
 PINCH_THRESHOLD = DEFAULT_PINCH_THRESHOLD
@@ -40,10 +41,6 @@ class Gesture(str, Enum):
     PINCH = "Pinch"
     OK = "OK"
     UNKNOWN = "Unknown"
-
-
-class GestureConfigError(ValueError):
-    """Raised when gesture definitions or configuration files are invalid."""
 
 
 def _validate_rule_name(value: object) -> str:

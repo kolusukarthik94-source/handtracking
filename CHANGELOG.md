@@ -77,6 +77,17 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (finger states, palm size, pinch ratio, pinch/thumbs-up flags, extended finger
   names/count, hand center) built by `extract_features()` with a single palm-size
   measurement; the gesture engine now classifies from these features.
+- Shared exception hierarchy (`handtracking.exceptions`): a `HandTrackError` base plus
+  `ConfigFileError`, `GestureConfigError`, `ModelError`/`ModelIntegrityError`/
+  `ModelLockTimeoutError`, `CameraError`, `ResolutionError`, `RecordingError`, and
+  `DiskSpaceError`. The original modules re-export their legacy classes, preserving
+  `ValueError`/`OSError` compatibility.
+- Structured logging configuration (`handtracking.logging_config`): `setup_logging`,
+  `set_log_level`, `resolve_level`, and a JSON `StructuredFormatter`; the CLI now uses
+  it instead of `logging.basicConfig` while preserving pre-existing handlers
+  (for example pytest's `caplog`).
+- Shared type aliases `GestureLabel` and `Timestamp` in `handtracking.types`, used by
+  the processing pipeline.
 
 ### Security
 
@@ -96,6 +107,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 
 - Linux CI runtime job installs headless EGL/GLES/GL/GLib system libraries needed by MediaPipe.
+
+- The wheel now includes the `handtracking.backends` subpackage; previously
+  `packages = ["handtracking"]` omitted it, so an installed distribution could not
+  construct the default MediaPipe backend.
 
 - Model downloads and cached bundles are verified against a pinned SHA-256 digest of
   the official Hand Landmarker bundle.

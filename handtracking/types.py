@@ -7,6 +7,11 @@ from typing import Any
 
 from .landmarks import Point
 
+#: Normalized gesture label: a built-in ``Gesture`` value or a custom rule name.
+GestureLabel = str
+#: Monotonic timestamp in seconds, used for frame and event ordering.
+Timestamp = float
+
 
 @dataclass(frozen=True, slots=True)
 class HandObservation:
