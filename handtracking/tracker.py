@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -13,15 +12,7 @@ from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
 from .landmarks import Point
-
-
-@dataclass(frozen=True, slots=True)
-class HandObservation:
-    """One hand detected in a frame."""
-
-    landmarks: tuple[Point, ...]
-    handedness: str
-    score: float
+from .types import HandObservation
 
 
 class HandTracker:

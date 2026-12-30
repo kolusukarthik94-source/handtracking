@@ -10,8 +10,9 @@ import cv2
 import numpy as np
 
 from .config import AppConfig
-from .gestures import GestureEngine, GestureSmoother
+from .gestures import GestureEngine
 from .model import ensure_model, model_is_usable
+from .pipeline import ProcessingPipeline
 from .recording import VideoRecorder, save_screenshot
 from .render import HandVisual, draw_hand, draw_help, draw_hud
 from .session import SessionStats
@@ -86,7 +87,7 @@ def _run_loop(
     engine: GestureEngine,
 ) -> None:
     stats = SessionStats()
-    smoothers: dict[str, GestureSmoother[str]] = {}
+    pipeline = ProcessingPipeline(engine, smoothing_window=config.smoothing_window)
     mirror = config.mirror
     show_help = False
     auto_record = config.record
@@ -114,33 +115,18 @@ def _run_loop(
             timestamp_ms = int((now - started) * 1000)
 
             observations = tracker.process(frame, timestamp_ms)
-            visuals: list[HandVisual] = []
-            gestures: list[str] = []
-            active_hands: set[str] = set()
-            for index, observation in enumerate(observations):
-                hand_key = (
-                    observation.handedness
-                    if observation.handedness != "Unknown"
-                    else f"hand-{index}"
+            result = pipeline.process(observations)
+            visuals = [
+                HandVisual(
+                    hand.landmarks,
+                    _display_handedness(hand.handedness, mirror),
+                    hand.score,
+                    hand.gesture,
                 )
-                active_hands.add(hand_key)
-                smoother = smoothers.setdefault(
-                    hand_key,
-                    GestureSmoother(config.smoothing_window, unknown=engine.unknown_label),
-                )
-                prediction = engine.predict(observation.landmarks)
-                gesture = smoother.update(prediction.label)
-                handedness = _display_handedness(observation.handedness, mirror)
-                visuals.append(
-                    HandVisual(observation.landmarks, handedness, observation.score, gesture)
-                )
-                gestures.append(gesture)
-
-            for hand_key in tuple(smoothers):
-                if hand_key not in active_hands:
-                    del smoothers[hand_key]
-
-            stats.observe(len(visuals), gestures)
+                for hand in result.hands
+            ]
+            gestures = list(result.gestures)
+            stats.observe(result.hand_count, gestures)
 
             if auto_record and recorder is None:
                 auto_record = False
@@ -202,7 +188,7 @@ def _run_loop(
                 notice_until = time.monotonic() + 2.5
             elif key in (ord("m"), ord("M")):
                 mirror = not mirror
-                smoothers.clear()
+                pipeline.reset()
                 notice = "Mirror on" if mirror else "Mirror off"
                 notice_until = time.monotonic() + 2.0
             elif key in (ord("h"), ord("H")):
