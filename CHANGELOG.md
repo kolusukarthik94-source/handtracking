@@ -80,6 +80,9 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Security
 
+- Added `constraints.txt` with tested direct runtime, test, lint, security, and build
+  tool versions for reproducible local and CI environments; all workflows and install
+  instructions use `-c constraints.txt` while the library keeps permissive ranges.
 - Model download URLs must use HTTPS.
 - CI actions are pinned to commit SHAs with least-privilege permissions.
 - Fixed invalid `project.authors` metadata so source and wheel builds succeed; CI now

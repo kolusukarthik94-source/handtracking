@@ -414,10 +414,11 @@ the mirror is disabled. If you process frames elsewhere, apply the same conventi
 
 ## 🧪 Development
 
-Install the development tools:
+Install the development tools. `constraints.txt` pins the direct dependency and tool
+versions tested in CI, while the library keeps permissive ranges for users:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -c constraints.txt -r requirements-dev.txt
 ```
 
 Run the checks:
@@ -432,7 +433,7 @@ python -m mypy                           # static type checking
 Run the runtime integration tests (need the runtime dependencies and the verified model):
 
 ```bash
-pip install -r requirements.txt
+pip install -c constraints.txt -r requirements.txt
 python -m handtracking --download-model
 python -m pytest tests/integration -m integration
 ```
@@ -440,7 +441,7 @@ python -m pytest tests/integration -m integration
 Optional local quality checks:
 
 ```bash
-pip install pre-commit
+pip install -c constraints.txt pre-commit
 pre-commit install
 ```
 
