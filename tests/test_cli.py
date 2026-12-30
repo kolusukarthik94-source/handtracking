@@ -341,6 +341,25 @@ def test_runtime_error_returns_one(
     assert "could not open camera 0" in caplog.text
 
 
+def test_unexpected_exception_returns_one(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class Boom(Exception):
+        """Exception outside the usual OSError/RuntimeError/ValueError set."""
+
+    def fake_run(config: object) -> None:
+        raise Boom("unexpected boom")
+
+    _install_fake_app(monkeypatch, fake_run)
+
+    with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
+        code = cli.main([])
+
+    assert code == 1
+    assert "Unexpected error: unexpected boom" in caplog.text
+
+
 def test_invalid_configuration_returns_one(caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
         code = cli.main(["--width", "100"])

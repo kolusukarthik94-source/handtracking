@@ -224,3 +224,8 @@ def main(argv: list[str] | None = None) -> int:
         if effective_log_level == "DEBUG":
             logger.exception("Details")
         return 1
+    except Exception as exc:
+        logger.error("Unexpected error: %s", exc)
+        if effective_log_level == "DEBUG":
+            logger.exception("Details")
+        return 1

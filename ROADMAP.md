@@ -248,6 +248,15 @@ Handle and test: unavailable camera, disconnected camera, unsupported resolution
 corrupted video inputs, invalid model files, failed recordings, insufficient disk space and
 unexpected termination.
 
+Implemented: `handtracking.camera` opens cameras with a typed `CameraError` on
+failure, retries transient frame-read failures and raises `CameraError` when a camera
+stops delivering frames, and validates delivered resolution (`ResolutionError` on
+unusable sizes, a warning on fallback sizes); `AppConfig` rejects absurd resolution
+requests; `handtracking.filesystem.ensure_free_space` and `RecordingError`/`DiskSpaceError`
+guard screenshots and recordings against full disks and writer failures; `cli.main`
+logs unexpected exceptions and returns exit code 1 instead of crashing (see
+[CHANGELOG.md](CHANGELOG.md)).
+
 ### 3.4 User privacy
 
 Document these practices in `PRIVACY.md` and verify the implementation matches:
@@ -818,7 +827,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **31 of 61 proposed tasks completed (51%)**
+Status: **32 of 61 proposed tasks completed (52%)**
 
 ### Phase 0 — Baseline (3/4)
 
@@ -847,13 +856,13 @@ Status: **31 of 61 proposed tasks completed (51%)**
 - [x] Support validated external configuration files
 - [x] Add shared types, exceptions and structured logging
 
-### Phase 3 — Security and reliability (4/6)
+### Phase 3 — Security and reliability (5/6)
 
 - [x] Add SHA-256 verification for model downloads
 - [x] Add bounded retries, timeouts, size limits and concurrency protection
 - [x] Add corrupted model recovery and verified offline operation
 - [x] Add pip-audit, Bandit, Dependabot and Gitleaks
-- [ ] Harden runtime error handling (camera, resolution, disk, recording)
+- [x] Harden runtime error handling (camera, resolution, disk, recording)
 - [ ] Document and verify privacy practices in `PRIVACY.md`
 
 ### Phase 4 — Quality assurance (7/7)

@@ -8,6 +8,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .exceptions import RecordingError
+from .filesystem import ensure_free_space
+
+MIN_SCREENSHOT_FREE_BYTES = 10 * 1024 * 1024
+MIN_RECORDING_FREE_BYTES = 50 * 1024 * 1024
+
 
 def timestamped_path(directory: Path, prefix: str, suffix: str) -> Path:
     """Create the output directory and return a collision-resistant filename."""
@@ -19,8 +25,9 @@ def timestamped_path(directory: Path, prefix: str, suffix: str) -> Path:
 def save_screenshot(frame: np.ndarray, directory: Path) -> Path:
     """Write a PNG screenshot and return its path."""
     path = timestamped_path(directory, "handtracking", ".png")
+    ensure_free_space(directory, MIN_SCREENSHOT_FREE_BYTES)
     if not cv2.imwrite(str(path), frame):
-        raise OSError(f"could not write screenshot: {path}")
+        raise RecordingError(f"could not write screenshot: {path}")
     return path
 
 
@@ -29,6 +36,7 @@ class VideoRecorder:
 
     def __init__(self, directory: Path, fps: float, frame_size: tuple[int, int]) -> None:
         self._path = timestamped_path(directory, "handtracking", ".mp4")
+        ensure_free_space(directory, MIN_RECORDING_FREE_BYTES)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
         self._writer = cv2.VideoWriter(
             str(self._path),
@@ -38,7 +46,7 @@ class VideoRecorder:
         )
         if not self._writer.isOpened():
             self._path.unlink(missing_ok=True)
-            raise OSError(f"could not open video writer: {self._path}")
+            raise RecordingError(f"could not open video writer: {self._path}")
 
     @property
     def path(self) -> Path:
