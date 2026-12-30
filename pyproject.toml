@@ -45,7 +45,7 @@ dev = [
   "ruff>=0.17.8",
   "mypy>=1.10",
   "pip-audit>=2.7",
-  "bandit>=1.7",
+  "bandit>=1.9.4",
   "pre-commit>=3.7",
   "psutil>=5.9"
 ]
