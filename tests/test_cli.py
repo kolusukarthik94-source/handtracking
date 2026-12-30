@@ -30,6 +30,7 @@ def test_parser_defaults() -> None:
     assert args.model == cli.DEFAULT_MODEL_PATH
     assert args.output_dir == cli.DEFAULT_OUTPUT_DIR
     assert args.gestures is None
+    assert args.config is None
     assert args.no_mirror is False
     assert args.no_hud is False
     assert args.record is False
@@ -225,6 +226,94 @@ def test_missing_gesture_config_returns_one(
 
     assert code == 1
     assert "gesture config file not found" in caplog.text
+
+
+def test_config_file_is_loaded_and_cli_overrides_win(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config_file = tmp_path / "app.json"
+    config_file.write_text(
+        '{"version": 1, "camera": {"index": 1, "width": 960, "max_hands": 1}, '
+        '"visualization": {"mirror": true, "show_hud": false}, '
+        '"logging": {"level": "DEBUG"}}',
+        encoding="utf-8",
+    )
+    received: dict[str, object] = {}
+
+    def fake_run(config: object) -> None:
+        received["config"] = config
+
+    _install_fake_app(monkeypatch, fake_run)
+    root_logger = logging.getLogger()
+    previous_level = root_logger.level
+    try:
+        code = cli.main(
+            ["--config", str(config_file), "--width", "1280", "--no-mirror", "--record"]
+        )
+        assert root_logger.level == logging.DEBUG
+    finally:
+        root_logger.setLevel(previous_level)
+
+    assert code == 0
+    config = received["config"]
+    assert config.camera_index == 1  # type: ignore[attr-defined]
+    assert config.width == 1280  # type: ignore[attr-defined]
+    assert config.height == 720  # type: ignore[attr-defined]
+    assert config.max_hands == 1  # type: ignore[attr-defined]
+    assert config.mirror is False  # type: ignore[attr-defined]
+    assert config.show_hud is False  # type: ignore[attr-defined]
+    assert config.record is True  # type: ignore[attr-defined]
+    assert config.log_level == "DEBUG"  # type: ignore[attr-defined]
+
+
+def test_cli_overrides_config_gesture_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from_config = tmp_path / "from-config.json"
+    from_config.write_text('{"gestures": [{"name": "Rock", "index": "folded"}]}', encoding="utf-8")
+    from_cli = tmp_path / "from-cli.json"
+    from_cli.write_text('{"gestures": [{"name": "Paper", "index": "extended"}]}', encoding="utf-8")
+    config_file = tmp_path / "app.json"
+    config_file.write_text(
+        '{"version": 1, "gestures": {"config_file": "from-config.json"}}',
+        encoding="utf-8",
+    )
+    received: dict[str, object] = {}
+
+    def fake_run(config: object) -> None:
+        received["config"] = config
+
+    _install_fake_app(monkeypatch, fake_run)
+
+    assert cli.main(["--config", str(config_file), "--gestures", str(from_cli)]) == 0
+    config = received["config"]
+    assert config.gesture_config == from_cli  # type: ignore[attr-defined]
+
+
+def test_missing_config_file_returns_one(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
+        code = cli.main(["--config", str(tmp_path / "missing.json")])
+
+    assert code == 1
+    assert "config file not found" in caplog.text
+
+
+def test_invalid_config_file_returns_one(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    config_file = tmp_path / "bad.json"
+    config_file.write_text('{"version": 1, "camera": {"width": "wide"}}', encoding="utf-8")
+    with caplog.at_level(logging.ERROR, logger="handtracking.cli"):
+        code = cli.main(["--config", str(config_file)])
+
+    assert code == 1
+    assert "camera.width must be an integer" in caplog.text
 
 
 def test_interrupt_returns_130(monkeypatch: pytest.MonkeyPatch) -> None:

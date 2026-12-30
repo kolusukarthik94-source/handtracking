@@ -37,6 +37,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Validated external application configuration: `handtracking.config.read_config_file`
+  and `build_config` load versioned JSON files (`version: 1`) with strict section/key/type
+  validation and relative paths resolved against the config file directory;
+  `--config PATH` CLI option with precedence CLI options > config file > defaults.
+  `AppConfig` now carries a validated `log_level`; `examples/config.json` added.
 - Fixed a Windows-only race in the model download lock: acquiring the lock while another
   process deletes it can raise `PermissionError` ("access denied") instead of
   `FileExistsError`; both are now treated as contention, eliminating a flaky failure in
