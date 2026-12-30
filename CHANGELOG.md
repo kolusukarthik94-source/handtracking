@@ -37,6 +37,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Added landmark geometry edge-case tests: degenerate/collinear angles, zero 3D
+  distances, clamped palm size for collapsed hands, strict 1.08/1.05 extension and
+  thumbs-up thresholds, canonical finger-state keys, and feature extraction on
+  degenerate input.
 - Extracted a camera-independent processing pipeline (`handtracking.pipeline`):
   `ProcessingPipeline` turns `HandObservation` values into `FrameResult` /
   `TrackedHand` results, owning gesture classification, per-hand smoothing, stale-track
