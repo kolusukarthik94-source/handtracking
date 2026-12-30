@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "pinch_threshold": 0.35,
+  "unknown_label": "Unknown",
+  "gestures": [
+    {
+      "name": "OK",
+      "middle": "extended",
+      "ring": "extended",
+      "pinky": "extended",
+      "pinch": true
+    },
+    {
+      "name": "Pinch",
+      "pinch": true
+    },
+    {
+      "name": "Paper",
+      "index": "extended",
+      "middle": "extended",
+      "ring": "extended",
+      "pinky": "extended"
+    },
+    {
+      "name": "Thumbs up",
+      "thumb": "extended",
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded",
+      "thumb_up": true
+    },
+    {
+      "name": "Rock",
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    },
+    {
+      "name": "Victory",
+      "index": "extended",
+      "middle": "extended",
+      "ring": "folded",
+      "pinky": "folded"
+    },
+    {
+      "name": "Point",
+      "index": "extended",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    }
+  ]
+}

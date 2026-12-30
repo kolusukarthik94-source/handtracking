@@ -147,6 +147,8 @@ A preview window opens. Hold one or two hands in view. Press `Q` or `Esc` to qui
 | `--smoothing-window N` | `5` | Frames used by the majority vote |
 | `--model PATH` | `models/hand_landmarker.task` | Model bundle location |
 | `--output-dir DIR` | `captures` | Screenshot and video directory |
+| `--gestures PATH` | built-in rules | JSON file with custom gesture definitions |
+| `--config PATH` | none | JSON configuration file; CLI options override file values |
 | `--no-mirror` | off | Disable the selfie-view mirror |
 | `--no-hud` | off | Hide the status panel |
 | `--record` | off | Start recording immediately |
@@ -165,6 +167,51 @@ python -m handtracking --max-hands 1 --smoothing-window 9
 
 # Record from the moment the window opens
 python -m handtracking --record
+
+# Use custom gesture rules from a JSON file
+python -m handtracking --gestures examples/custom_gestures.json
+
+# Load validated settings from a configuration file
+python -m handtracking --config examples/config.json
+```
+
+## Configuration file
+
+`--config path/to/config.json` loads validated settings from a versioned JSON file (see
+`examples/config.json`):
+
+```json
+{
+  "version": 1,
+  "camera": {"index": 0, "width": 1280, "height": 720, "max_hands": 2},
+  "tracking": {
+    "detection_confidence": 0.5,
+    "presence_confidence": 0.5,
+    "tracking_confidence": 0.5
+  },
+  "gestures": {"smoothing_window": 5, "config_file": "custom_gestures.json"},
+  "visualization": {"mirror": true, "show_hud": true},
+  "recording": {"enabled": false, "output_directory": "captures"},
+  "model": {"path": "models/hand_landmarker.task"},
+  "logging": {"level": "INFO"}
+}
+```
+
+- Precedence is explicit command-line options > configuration file > built-in defaults.
+- `version` must be `1`; unknown sections or keys, wrong types, out-of-range values, and
+  malformed JSON are rejected with the file path and field name in the error.
+- Relative paths (`recording.output_directory`, `model.path`, `gestures.config_file`)
+  resolve relative to the directory containing the configuration file.
+- `logging.level` accepts `DEBUG`, `INFO`, `WARNING` or `ERROR` and is overridden by
+  `--log-level`.
+- `--no-mirror` and `--no-hud` override `visualization.mirror` and `visualization.show_hud`;
+  there is no positive CLI flag to re-enable a feature disabled by the file.
+- The same loader is available from Python:
+
+```python
+from handtracking.config import build_config
+
+config = build_config("examples/config.json", overrides={"width": 960})
 ```
 
 ## 🎛️ Keyboard controls
@@ -197,16 +244,23 @@ handtracking/
   handtracking/
     __main__.py        python -m entry point
     app.py             camera loop, controls, recording orchestration
+    backends/          inference backend protocol and MediaPipe implementation
     cli.py             argument parsing and error handling
-    config.py          validated application settings
-    gestures.py        gesture rules and temporal smoothing
-    landmarks.py       geometry over the 21-point layout
+    config.py          validated settings and JSON configuration loader
+    gestures.py        configurable gesture engine, rules, and temporal smoothing
+    landmarks.py       geometry and reusable hand feature extraction
+    metrics.py         latency and memory measurement helpers
     model.py           atomic model download and validation
+    pipeline.py        camera-independent gesture and smoothing pipeline
     recording.py       screenshot and video writers
     render.py          skeleton, labels, HUD, and help overlay
     session.py         session statistics
-    tracker.py         MediaPipe Hand Landmarker wrapper
-  tests/               unit tests for the camera-free logic
+    tracker.py         backend-agnostic tracker with monotonic timestamps
+    types.py           shared types and MediaPipe-result conversion
+  benchmarks/          reproducible performance benchmark scripts
+  docs/benchmarks.md   benchmark methodology and recorded baseline
+  examples/            example application configuration and gesture definitions
+  tests/               unit and integration tests
   .github/workflows/   CI matrix for Python 3.10-3.12
   pyproject.toml       packaging, dependencies, and tooling
   requirements.txt     runtime dependencies
@@ -223,8 +277,101 @@ on where the hand appears in the frame.
 - A thumbs-up also requires the thumb tip to sit above the wrist in image coordinates.
 - A `GestureSmoother` keeps a short history per hand and returns the majority label only when
   it has enough votes.
+- `extract_features(points)` returns a `HandFeatures` snapshot (finger states, palm size,
+  pinch ratio, pinch and thumbs-up flags, extended finger names/count, hand center) while
+  measuring palm size once; the gesture engine consumes it directly.
 
 This design keeps the rules readable, testable without a camera, and easy to replace or extend.
+
+### Custom gesture definitions
+
+Pass `--gestures path/to/gestures.json` to replace the built-in rules with declarative
+definitions (see `examples/custom_gestures.json`):
+
+```json
+{
+  "version": 1,
+  "pinch_threshold": 0.35,
+  "unknown_label": "Unknown",
+  "gestures": [
+    {"name": "Pinch", "pinch": true},
+    {
+      "name": "Paper",
+      "index": "extended",
+      "middle": "extended",
+      "ring": "extended",
+      "pinky": "extended"
+    },
+    {
+      "name": "Thumbs up",
+      "thumb": "extended",
+      "thumb_up": true,
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    },
+    {
+      "name": "Rock",
+      "index": "folded",
+      "middle": "folded",
+      "ring": "folded",
+      "pinky": "folded"
+    }
+  ]
+}
+```
+
+- Rules are evaluated in order; the first matching rule wins.
+- Per-finger constraints `thumb`, `index`, `middle`, `ring`, `pinky` accept
+  `"extended"`, `"folded"` or `"any"` (the default).
+- `pinch` and `thumb_up` are optional boolean feature checks.
+- Every rule needs a unique `name` plus at least one condition, and rule names must
+  differ from `unknown_label`.
+- `pinch_threshold` must be greater than 0 and at most 1; `version` must be `1`.
+- Unmatched poses receive `unknown_label`; malformed JSON, unknown keys, and invalid
+  values fail with a clear error.
+
+The same engine is available from Python:
+
+```python
+from handtracking.gestures import GestureEngine
+
+engine = GestureEngine.from_json("examples/custom_gestures.json")
+prediction = engine.predict(landmarks)
+print(prediction.label)
+```
+
+`GestureEngine()` (or `GestureEngine.default()`) uses the built-in seven gestures.
+`classify_gesture()` keeps its original behavior and return type, and `GestureSmoother`
+can smooth custom string labels with `GestureSmoother[str](window, unknown=engine.unknown_label)`.
+
+### Processing pipeline
+
+`handtracking.pipeline.ProcessingPipeline` separates gesture processing from camera and
+window I/O. It consumes framework-neutral `HandObservation` values (from
+`handtracking.types`), classifies each hand with the configured engine, smooths labels per
+hand (falling back to per-index keys when handedness is unknown), drops smoothing history
+for hands that leave the frame, and returns an immutable `FrameResult` of `TrackedHand`
+entries. `reset()` clears smoothing history, for example when the mirror view toggles.
+
+```python
+from handtracking.pipeline import ProcessingPipeline
+from handtracking.types import HandObservation
+
+pipeline = ProcessingPipeline(engine, smoothing_window=5)
+result = pipeline.process([HandObservation(tuple(landmarks), "Right", 0.98)])
+print(result.hand_count, result.gestures)
+```
+
+### Inference backends
+
+`HandTracker` delegates detection to any object implementing the `TrackerBackend`
+protocol (`detect(frame_bgr, timestamp_ms) -> list[HandObservation]` and `close()`), and
+keeps timestamps strictly increasing for video inference. By default it lazily creates
+the bundled `handtracking.backends.mediapipe_backend.MediaPipeBackend`; pass `backend=`
+for an existing instance or `backend_factory=` to customise construction. This keeps
+tracker orchestration unit-testable without MediaPipe installed.
 
 ## ⚡ Performance tips
 

@@ -55,6 +55,10 @@ HAND_CONNECTIONS: tuple[tuple[int, int], ...] = (
 )
 
 
+DEFAULT_PINCH_THRESHOLD = 0.35
+FINGER_ORDER: tuple[str, ...] = ("thumb", "index", "middle", "ring", "pinky")
+
+
 @dataclass(frozen=True, slots=True)
 class Point:
     """A landmark in normalized image coordinates."""
@@ -132,3 +136,51 @@ def hand_center(points: Sequence[Point]) -> Point:
 def thumb_points_up(points: Sequence[Point]) -> bool:
     """Image coordinates grow downward, so a raised thumb has a smaller y than the wrist."""
     return points[THUMB_TIP].y < points[WRIST].y - palm_size(points) * 0.15
+
+
+@dataclass(frozen=True, slots=True)
+class HandFeatures:
+    """Derived geometry and gesture features for one detected hand."""
+
+    fingers: dict[str, bool]
+    palm_size: float
+    pinch_ratio: float
+    pinch_threshold: float = DEFAULT_PINCH_THRESHOLD
+    thumb_up: bool = False
+    center: Point = Point(0.0, 0.0)
+
+    @property
+    def pinch(self) -> bool:
+        """Whether thumb and index tips are closer than the configured threshold."""
+        return self.pinch_ratio < self.pinch_threshold
+
+    @property
+    def extended_fingers(self) -> tuple[str, ...]:
+        """Names of extended fingers in canonical finger order."""
+        return tuple(name for name in FINGER_ORDER if self.fingers.get(name, False))
+
+    @property
+    def extended_count(self) -> int:
+        """Number of extended fingers (including the thumb)."""
+        return len(self.extended_fingers)
+
+
+def extract_features(
+    points: Sequence[Point],
+    *,
+    pinch_threshold: float = DEFAULT_PINCH_THRESHOLD,
+) -> HandFeatures:
+    """Compute reusable hand features with a single palm-size measurement."""
+    if len(points) < 21:
+        raise ValueError("expected 21 hand landmarks")
+    scale = palm_size(points)
+    ratio = distance(points[THUMB_TIP], points[INDEX_TIP]) / scale
+    raised = points[THUMB_TIP].y < points[WRIST].y - scale * 0.15
+    return HandFeatures(
+        fingers=finger_states(points),
+        palm_size=scale,
+        pinch_ratio=ratio,
+        pinch_threshold=pinch_threshold,
+        thumb_up=raised,
+        center=hand_center(points),
+    )

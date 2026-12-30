@@ -812,7 +812,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **20 of 61 proposed tasks completed (33%)**
+Status: **29 of 61 proposed tasks completed (48%)**
 
 ### Phase 0 — Baseline (3/4)
 
@@ -832,13 +832,13 @@ Status: **20 of 61 proposed tasks completed (33%)**
 - [x] Configure GitHub topics and labels
 - [x] Document public roadmap
 
-### Phase 2 — Architecture (0/6)
+### Phase 2 — Architecture (5/6)
 
-- [ ] Separate orchestration from I/O in `app.py` (pipeline extraction)
-- [ ] Add backend abstraction to `tracker.py`
-- [ ] Introduce configurable gesture engine
-- [ ] Add reusable geometry and feature extraction to `landmarks.py`
-- [ ] Support validated external configuration files
+- [x] Separate orchestration from I/O in `app.py` (pipeline extraction)
+- [x] Add backend abstraction to `tracker.py`
+- [x] Introduce configurable gesture engine
+- [x] Add reusable geometry and feature extraction to `landmarks.py`
+- [x] Support validated external configuration files
 - [ ] Add shared types, exceptions and structured logging
 
 ### Phase 3 — Security and reliability (4/6)
@@ -850,21 +850,21 @@ Status: **20 of 61 proposed tasks completed (33%)**
 - [ ] Harden runtime error handling (camera, resolution, disk, recording)
 - [ ] Document and verify privacy practices in `PRIVACY.md`
 
-### Phase 4 — Quality assurance (3/7)
+### Phase 4 — Quality assurance (6/7)
 
-- [ ] Add landmark geometry edge-case tests
-- [ ] Add gesture boundary and ambiguous-pose tests
-- [ ] Add tracking, smoothing and identity tests
+- [x] Add landmark geometry edge-case tests
+- [x] Add gesture boundary and ambiguous-pose tests
+- [x] Add tracking, smoothing and identity tests
 - [x] Add model checksum and download-failure tests
 - [ ] Add CLI, configuration and event tests
 - [x] Add integration and model inference smoke tests
 - [x] Add coverage reporting and CI quality gates
 
-### Phase 5 — Core development (0/6)
+### Phase 5 — Core development (1/6)
 
 - [ ] Persistent multi-hand tracking
 - [ ] 3D landmark visualization
-- [ ] Configurable gesture definitions
+- [x] Configurable gesture definitions
 - [ ] Gesture-controlled mouse module
 - [ ] Dynamic gesture recognition
 - [ ] Browser demonstration

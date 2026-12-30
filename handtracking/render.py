@@ -30,7 +30,7 @@ class HandVisual:
     landmarks: tuple[Point, ...]
     handedness: str
     score: float
-    gesture: Gesture
+    gesture: Gesture | str
 
 
 def _pixel(point: Point, width: int, height: int) -> tuple[int, int]:
@@ -80,7 +80,8 @@ def draw_hand(frame: np.ndarray, hand: HandVisual) -> None:
         cv2.circle(frame, point, radius, WHITE, -1, cv2.LINE_AA)
         cv2.circle(frame, point, radius, color, 1, cv2.LINE_AA)
 
-    label = f"{hand.handedness} | {hand.gesture.value} {hand.score:.0%}"
+    gesture_text = hand.gesture.value if isinstance(hand.gesture, Gesture) else hand.gesture
+    label = f"{hand.handedness} | {gesture_text} {hand.score:.0%}"
     x, y = points[0]
     _label(
         frame,
