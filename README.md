@@ -244,6 +244,7 @@ handtracking/
   handtracking/
     __main__.py        python -m entry point
     app.py             camera loop, controls, recording orchestration
+    backends/          inference backend protocol and MediaPipe implementation
     cli.py             argument parsing and error handling
     config.py          validated settings and JSON configuration loader
     gestures.py        configurable gesture engine, rules, and temporal smoothing
@@ -254,7 +255,7 @@ handtracking/
     recording.py       screenshot and video writers
     render.py          skeleton, labels, HUD, and help overlay
     session.py         session statistics
-    tracker.py         MediaPipe Hand Landmarker wrapper
+    tracker.py         backend-agnostic tracker with monotonic timestamps
     types.py           shared types and MediaPipe-result conversion
   benchmarks/          reproducible performance benchmark scripts
   docs/benchmarks.md   benchmark methodology and recorded baseline
@@ -362,6 +363,15 @@ pipeline = ProcessingPipeline(engine, smoothing_window=5)
 result = pipeline.process([HandObservation(tuple(landmarks), "Right", 0.98)])
 print(result.hand_count, result.gestures)
 ```
+
+### Inference backends
+
+`HandTracker` delegates detection to any object implementing the `TrackerBackend`
+protocol (`detect(frame_bgr, timestamp_ms) -> list[HandObservation]` and `close()`), and
+keeps timestamps strictly increasing for video inference. By default it lazily creates
+the bundled `handtracking.backends.mediapipe_backend.MediaPipeBackend`; pass `backend=`
+for an existing instance or `backend_factory=` to customise construction. This keeps
+tracker orchestration unit-testable without MediaPipe installed.
 
 ## ⚡ Performance tips
 

@@ -37,6 +37,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Added inference backend abstraction: ``handtracking.backends.base.TrackerBackend``
+  protocol, ``handtracking.backends.mediapipe_backend.MediaPipeBackend``, and a
+  backend-agnostic ``HandTracker`` accepting ``backend=`` or ``backend_factory=`` while
+  preserving monotonic timestamps, context-manager cleanup, and lazy default MediaPipe
+  creation. Tracker orchestration is now unit-tested without MediaPipe installed.
 - Added tracking, smoothing, and identity tests: duck-typed MediaPipe result
   conversion extracted to ``observations_from_result`` in ``handtracking.types``
   (missing handedness/category data, score handling, landmark conversion), smoother
