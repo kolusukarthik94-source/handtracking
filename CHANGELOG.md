@@ -37,6 +37,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Added gesture boundary and ambiguous-pose tests: strict pinch threshold boundary,
+  custom threshold classification, pinch/OK priority over fist/open palm, thumbs-up
+  requiring both an extended and raised thumb (otherwise Fist), thumb-independent
+  Pointing/Peace/Open palm rules, non-gesture finger combinations falling back to
+  Unknown, first-match priority for overlapping custom rules, explicit ``pinch=False``
+  rules, and stable default rule ordering.
 - Added landmark geometry edge-case tests: degenerate/collinear angles, zero 3D
   distances, clamped palm size for collapsed hands, strict 1.08/1.05 extension and
   thumbs-up thresholds, canonical finger-state keys, and feature extraction on
