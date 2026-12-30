@@ -18,7 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from benchmarks import common, synthetic  # noqa: E402
-from handtracking.gestures import GestureSmoother, classify_gesture  # noqa: E402
+from handtracking.gestures import Gesture, GestureSmoother, classify_gesture  # noqa: E402
 from handtracking.metrics import LatencyStats, memory_usage  # noqa: E402
 
 POSE_CYCLE = (
@@ -51,7 +51,7 @@ def measure_hands(
     warmup: int,
     window: int,
 ) -> tuple[LatencyStats, float | None]:
-    smoothers = [GestureSmoother(window) for _ in range(hand_count)]
+    smoothers: list[GestureSmoother[Gesture]] = [GestureSmoother(window) for _ in range(hand_count)]
     state = itertools.count()
 
     def step() -> None:

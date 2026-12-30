@@ -28,6 +28,55 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   smoke checks.
 - `docs/benchmarks.md` with methodology and a recorded baseline (inference, render
   pipeline, synthetic gesture consistency, tracking throughput, startup time).
+- Configurable gesture engine: declarative `GestureRule` definitions, validated
+  `GestureEngine.from_dict`/`from_json` loading (JSON config `version: 1`),
+  `GesturePrediction`, and clear `GestureConfigError` diagnostics. Built-in gestures
+  are expressed with the same ordered rule model.
+- `--gestures PATH` CLI option (and `AppConfig.gesture_config`) to run the application
+  with custom gesture definitions; unknown rules fall back to a configurable
+  `unknown_label`. `GestureSmoother` is now generic over label types and
+  `HandVisual.gesture` accepts custom labels.
+- `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Added inference backend abstraction: ``handtracking.backends.base.TrackerBackend``
+  protocol, ``handtracking.backends.mediapipe_backend.MediaPipeBackend``, and a
+  backend-agnostic ``HandTracker`` accepting ``backend=`` or ``backend_factory=`` while
+  preserving monotonic timestamps, context-manager cleanup, and lazy default MediaPipe
+  creation. Tracker orchestration is now unit-tested without MediaPipe installed.
+- Added tracking, smoothing, and identity tests: duck-typed MediaPipe result
+  conversion extracted to ``observations_from_result`` in ``handtracking.types``
+  (missing handedness/category data, score handling, landmark conversion), smoother
+  vote thresholds, flicker rejection, tie retention, reset semantics, handedness-based
+  identity across detection-order changes, per-handedness history, and index-based
+  identity for unknown handedness.
+- Added gesture boundary and ambiguous-pose tests: strict pinch threshold boundary,
+  custom threshold classification, pinch/OK priority over fist/open palm, thumbs-up
+  requiring both an extended and raised thumb (otherwise Fist), thumb-independent
+  Pointing/Peace/Open palm rules, non-gesture finger combinations falling back to
+  Unknown, first-match priority for overlapping custom rules, explicit ``pinch=False``
+  rules, and stable default rule ordering.
+- Added landmark geometry edge-case tests: degenerate/collinear angles, zero 3D
+  distances, clamped palm size for collapsed hands, strict 1.08/1.05 extension and
+  thumbs-up thresholds, canonical finger-state keys, and feature extraction on
+  degenerate input.
+- Extracted a camera-independent processing pipeline (`handtracking.pipeline`):
+  `ProcessingPipeline` turns `HandObservation` values into `FrameResult` /
+  `TrackedHand` results, owning gesture classification, per-hand smoothing, stale-track
+  cleanup, and `reset()`. `HandObservation` moved to `handtracking.types` (still
+  re-exported from `handtracking.tracker`); `app.py` now only handles camera, rendering,
+  recording, and keyboard I/O around the pipeline.
+- Validated external application configuration: `handtracking.config.read_config_file`
+  and `build_config` load versioned JSON files (`version: 1`) with strict section/key/type
+  validation and relative paths resolved against the config file directory;
+  `--config PATH` CLI option with precedence CLI options > config file > defaults.
+  `AppConfig` now carries a validated `log_level`; `examples/config.json` added.
+- Fixed a Windows-only race in the model download lock: acquiring the lock while another
+  process deletes it can raise `PermissionError` ("access denied") instead of
+  `FileExistsError`; both are now treated as contention, eliminating a flaky failure in
+  `test_concurrent_download_waits_for_lock`.
+- Reusable feature extraction in `handtracking.landmarks`: `HandFeatures`
+  (finger states, palm size, pinch ratio, pinch/thumbs-up flags, extended finger
+  names/count, hand center) built by `extract_features()` with a single palm-size
+  measurement; the gesture engine now classifies from these features.
 
 ### Security
 

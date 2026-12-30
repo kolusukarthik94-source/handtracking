@@ -395,6 +395,40 @@ def test_concurrent_download_waits_for_lock(
     assert path.read_bytes() == payload
 
 
+def test_download_lock_retries_after_windows_permission_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if os.name != "nt":
+        pytest.skip("Windows-only delete-pending lock race")
+    payload = _payload()
+    path = tmp_path / "hand_landmarker.task"
+    lock_path = tmp_path / "hand_landmarker.task.lock"
+    fake = FakeUrlOpen(FakeResponse(payload))
+    _install(monkeypatch, fake)
+    real_open = os.open
+    denied_once = {"done": False}
+
+    def flaky_open(filename: object, flags: int, mode: int = 0o777) -> int:
+        if Path(str(filename)) == lock_path and not denied_once["done"]:
+            denied_once["done"] = True
+            raise PermissionError(13, "Permission denied", str(filename))
+        return real_open(filename, flags, mode)  # type: ignore[arg-type]
+
+    monkeypatch.setattr("handtracking.model.os.open", flaky_open)
+
+    result = ensure_model(
+        path,
+        expected_sha256=_digest(payload),
+        lock_timeout=2.0,
+        poll_interval=0.01,
+        retry_delay=0,
+    )
+
+    assert result == path
+    assert denied_once["done"] is True
+    assert path.read_bytes() == payload
+
+
 def test_lock_timeout_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = tmp_path / "hand_landmarker.task"
     (tmp_path / "hand_landmarker.task.lock").write_text("busy\n", encoding="ascii")
