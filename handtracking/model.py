@@ -18,6 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .exceptions import ModelError as ModelError  # re-exported for backwards compatibility
+from .exceptions import ModelIntegrityError, ModelLockTimeoutError
+
 logger = logging.getLogger(__name__)
 
 MODEL_URL = (
@@ -44,18 +47,6 @@ METADATA_SUFFIX = ".metadata.json"
 _SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 ProgressCallback = Callable[[int, int | None], None]
-
-
-class ModelError(OSError):
-    """Base error for model download and validation failures."""
-
-
-class ModelIntegrityError(ModelError):
-    """A downloaded or cached model failed size or checksum validation."""
-
-
-class ModelLockTimeoutError(ModelError):
-    """Timed out waiting for another process to finish a model download."""
 
 
 def _normalize_digest(expected_sha256: str | None) -> str | None:

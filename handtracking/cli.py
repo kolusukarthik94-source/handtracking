@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__
 from .config import DEFAULT_MODEL_PATH, DEFAULT_OUTPUT_DIR, build_config
+from .logging_config import set_log_level, setup_logging
 from .model import ensure_model
 
 logger = logging.getLogger(__name__)
@@ -192,17 +193,14 @@ def main(argv: list[str] | None = None) -> int:
     """Run the CLI and return a process exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
-    logging.basicConfig(
-        level=getattr(logging, args.log_level),
-        format="%(levelname)s %(name)s: %(message)s",
-    )
+    setup_logging(args.log_level)
     effective_log_level = args.log_level
 
     try:
         explicit = _explicit_destinations(parser, argv)
         config = build_config(args.config, overrides=_cli_overrides(args, explicit))
         effective_log_level = config.log_level
-        logging.getLogger().setLevel(getattr(logging, effective_log_level))
+        set_log_level(effective_log_level)
 
         if args.download_model:
             model_path = ensure_model(

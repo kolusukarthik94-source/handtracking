@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from .gestures import GestureEngine, GestureSmoother
 from .landmarks import Point
-from .types import HandObservation
+from .types import GestureLabel, HandObservation
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,7 +17,7 @@ class TrackedHand:
     landmarks: tuple[Point, ...]
     handedness: str
     score: float
-    gesture: str
+    gesture: GestureLabel
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,7 +32,7 @@ class FrameResult:
         return len(self.hands)
 
     @property
-    def gestures(self) -> tuple[str, ...]:
+    def gestures(self) -> tuple[GestureLabel, ...]:
         """Stabilized gesture label for each hand, in detection order."""
         return tuple(hand.gesture for hand in self.hands)
 
@@ -50,7 +50,7 @@ class ProcessingPipeline:
             raise ValueError("smoothing_window must be at least 1")
         self._engine = engine
         self._smoothing_window = smoothing_window
-        self._smoothers: dict[str, GestureSmoother[str]] = {}
+        self._smoothers: dict[str, GestureSmoother[GestureLabel]] = {}
 
     @property
     def engine(self) -> GestureEngine:

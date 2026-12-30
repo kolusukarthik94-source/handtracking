@@ -58,7 +58,7 @@ Homepage = "https://github.com/kolusukarthik94-source/handtracking"
 Issues = "https://github.com/kolusukarthik94-source/handtracking/issues"
 
 [tool.setuptools]
-packages = ["handtracking"]
+packages = ["handtracking", "handtracking.backends"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
