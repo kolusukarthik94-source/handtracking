@@ -236,6 +236,11 @@ Do not simply compute a checksum from an arbitrary download and call it trusted.
 Avoid unnecessarily restrictive pins in the reusable library; use tested constraints or
 lock files for reproducible application environments.
 
+Implemented: pip-audit, Bandit, Gitleaks, and weekly Dependabot updates are configured;
+GitHub Actions are pinned with least-privilege permissions; `constraints.txt` pins tested
+direct dependency versions for reproducible environments; and the security workflow
+generates and uploads a CycloneDX SBOM artifact (see [CHANGELOG.md](CHANGELOG.md)).
+
 ### 3.3 Runtime reliability
 
 Handle and test: unavailable camera, disconnected camera, unsupported resolutions,

@@ -450,7 +450,7 @@ temporal smoothing, configuration validation, CLI behaviour, model handling, and
 statistics. Integration tests exercise the MediaPipe tracker, rendering, screenshots, and
 video recording. CI runs linting, type checking, unit tests with an 85% core coverage gate,
 cross-platform unit tests (Windows and macOS), a runtime job, a package build check, and
-security scans (pip-audit, Bandit, Gitleaks).
+security scans (pip-audit, Bandit, Gitleaks) plus a CycloneDX SBOM artifact (`sbom-cyclonedx`).
 
 Performance benchmarks live in `benchmarks/` and are documented, with a recorded
 baseline and methodology, in [docs/benchmarks.md](docs/benchmarks.md). Quick start:

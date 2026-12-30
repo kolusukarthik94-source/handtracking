@@ -53,6 +53,38 @@ jobs:
       - name: Static security analysis
         run: python -m bandit -c pyproject.toml -r handtracking
 
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime dependencies and CycloneDX
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -r requirements.txt cyclonedx-bom
+
+      - name: Generate CycloneDX SBOM
+        run: >-
+          python -m cyclonedx_py environment
+          --of JSON
+          -o sbom.cdx.json
+          --pyproject pyproject.toml
+          --output-reproducible
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
   gitleaks:
     runs-on: ubuntu-latest
     permissions:
