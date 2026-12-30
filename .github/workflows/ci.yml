@@ -65,6 +65,7 @@ jobs:
           --cov=handtracking.model
           --cov=handtracking.pipeline
           --cov=handtracking.session
+          --cov=handtracking.tracker
           --cov-report=term-missing
           --cov-fail-under=85
 
