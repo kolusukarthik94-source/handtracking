@@ -37,6 +37,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `unknown_label`. `GestureSmoother` is now generic over label types and
   `HandVisual.gesture` accepts custom labels.
 - `examples/custom_gestures.json` sample configuration and gesture-engine tests.
+- Extracted a camera-independent processing pipeline (`handtracking.pipeline`):
+  `ProcessingPipeline` turns `HandObservation` values into `FrameResult` /
+  `TrackedHand` results, owning gesture classification, per-hand smoothing, stale-track
+  cleanup, and `reset()`. `HandObservation` moved to `handtracking.types` (still
+  re-exported from `handtracking.tracker`); `app.py` now only handles camera, rendering,
+  recording, and keyboard I/O around the pipeline.
 - Validated external application configuration: `handtracking.config.read_config_file`
   and `build_config` load versioned JSON files (`version: 1`) with strict section/key/type
   validation and relative paths resolved against the config file directory;

@@ -250,10 +250,12 @@ handtracking/
     landmarks.py       geometry and reusable hand feature extraction
     metrics.py         latency and memory measurement helpers
     model.py           atomic model download and validation
+    pipeline.py        camera-independent gesture and smoothing pipeline
     recording.py       screenshot and video writers
     render.py          skeleton, labels, HUD, and help overlay
     session.py         session statistics
     tracker.py         MediaPipe Hand Landmarker wrapper
+    types.py           shared framework-neutral data structures
   benchmarks/          reproducible performance benchmark scripts
   docs/benchmarks.md   benchmark methodology and recorded baseline
   examples/            example application configuration and gesture definitions
@@ -342,6 +344,24 @@ print(prediction.label)
 `GestureEngine()` (or `GestureEngine.default()`) uses the built-in seven gestures.
 `classify_gesture()` keeps its original behavior and return type, and `GestureSmoother`
 can smooth custom string labels with `GestureSmoother[str](window, unknown=engine.unknown_label)`.
+
+### Processing pipeline
+
+`handtracking.pipeline.ProcessingPipeline` separates gesture processing from camera and
+window I/O. It consumes framework-neutral `HandObservation` values (from
+`handtracking.types`), classifies each hand with the configured engine, smooths labels per
+hand (falling back to per-index keys when handedness is unknown), drops smoothing history
+for hands that leave the frame, and returns an immutable `FrameResult` of `TrackedHand`
+entries. `reset()` clears smoothing history, for example when the mirror view toggles.
+
+```python
+from handtracking.pipeline import ProcessingPipeline
+from handtracking.types import HandObservation
+
+pipeline = ProcessingPipeline(engine, smoothing_window=5)
+result = pipeline.process([HandObservation(tuple(landmarks), "Right", 0.98)])
+print(result.hand_count, result.gestures)
+```
 
 ## ⚡ Performance tips
 

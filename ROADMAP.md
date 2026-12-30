@@ -812,7 +812,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **24 of 61 proposed tasks completed (39%)**
+Status: **25 of 61 proposed tasks completed (41%)**
 
 ### Phase 0 — Baseline (3/4)
 
@@ -832,9 +832,9 @@ Status: **24 of 61 proposed tasks completed (39%)**
 - [x] Configure GitHub topics and labels
 - [x] Document public roadmap
 
-### Phase 2 — Architecture (3/6)
+### Phase 2 — Architecture (4/6)
 
-- [ ] Separate orchestration from I/O in `app.py` (pipeline extraction)
+- [x] Separate orchestration from I/O in `app.py` (pipeline extraction)
 - [ ] Add backend abstraction to `tracker.py`
 - [x] Introduce configurable gesture engine
 - [x] Add reusable geometry and feature extraction to `landmarks.py`
