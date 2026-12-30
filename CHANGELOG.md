@@ -58,6 +58,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   distances, clamped palm size for collapsed hands, strict 1.08/1.05 extension and
   thumbs-up thresholds, canonical finger-state keys, and feature extraction on
   degenerate input.
+- Gesture event system (`handtracking.events`): `GestureEvent` (`appear`, `change`,
+  `disappear`) and `GestureEventGenerator` turn successive `FrameResult` values into
+  discrete per-hand events for downstream integrations; shared `hand_key` helper in
+  `handtracking.types` keys smoothing and events identically. Covered by
+  `tests/test_events.py`, plus additional CLI tests for invalid `--log-level` and
+  negative camera indices.
 - Extracted a camera-independent processing pipeline (`handtracking.pipeline`):
   `ProcessingPipeline` turns `HandObservation` values into `FrameResult` /
   `TrackedHand` results, owning gesture classification, per-hand smoothing, stale-track

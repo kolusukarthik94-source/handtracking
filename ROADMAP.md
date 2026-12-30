@@ -818,7 +818,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **30 of 61 proposed tasks completed (49%)**
+Status: **31 of 61 proposed tasks completed (51%)**
 
 ### Phase 0 — Baseline (3/4)
 
@@ -856,13 +856,13 @@ Status: **30 of 61 proposed tasks completed (49%)**
 - [ ] Harden runtime error handling (camera, resolution, disk, recording)
 - [ ] Document and verify privacy practices in `PRIVACY.md`
 
-### Phase 4 — Quality assurance (6/7)
+### Phase 4 — Quality assurance (7/7)
 
 - [x] Add landmark geometry edge-case tests
 - [x] Add gesture boundary and ambiguous-pose tests
 - [x] Add tracking, smoothing and identity tests
 - [x] Add model checksum and download-failure tests
-- [ ] Add CLI, configuration and event tests
+- [x] Add CLI, configuration and event tests
 - [x] Add integration and model inference smoke tests
 - [x] Add coverage reporting and CI quality gates
 
