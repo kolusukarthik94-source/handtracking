@@ -148,6 +148,7 @@ A preview window opens. Hold one or two hands in view. Press `Q` or `Esc` to qui
 | `--model PATH` | `models/hand_landmarker.task` | Model bundle location |
 | `--output-dir DIR` | `captures` | Screenshot and video directory |
 | `--gestures PATH` | built-in rules | JSON file with custom gesture definitions |
+| `--config PATH` | none | JSON configuration file; CLI options override file values |
 | `--no-mirror` | off | Disable the selfie-view mirror |
 | `--no-hud` | off | Hide the status panel |
 | `--record` | off | Start recording immediately |
@@ -169,6 +170,48 @@ python -m handtracking --record
 
 # Use custom gesture rules from a JSON file
 python -m handtracking --gestures examples/custom_gestures.json
+
+# Load validated settings from a configuration file
+python -m handtracking --config examples/config.json
+```
+
+## Configuration file
+
+`--config path/to/config.json` loads validated settings from a versioned JSON file (see
+`examples/config.json`):
+
+```json
+{
+  "version": 1,
+  "camera": {"index": 0, "width": 1280, "height": 720, "max_hands": 2},
+  "tracking": {
+    "detection_confidence": 0.5,
+    "presence_confidence": 0.5,
+    "tracking_confidence": 0.5
+  },
+  "gestures": {"smoothing_window": 5, "config_file": "custom_gestures.json"},
+  "visualization": {"mirror": true, "show_hud": true},
+  "recording": {"enabled": false, "output_directory": "captures"},
+  "model": {"path": "models/hand_landmarker.task"},
+  "logging": {"level": "INFO"}
+}
+```
+
+- Precedence is explicit command-line options > configuration file > built-in defaults.
+- `version` must be `1`; unknown sections or keys, wrong types, out-of-range values, and
+  malformed JSON are rejected with the file path and field name in the error.
+- Relative paths (`recording.output_directory`, `model.path`, `gestures.config_file`)
+  resolve relative to the directory containing the configuration file.
+- `logging.level` accepts `DEBUG`, `INFO`, `WARNING` or `ERROR` and is overridden by
+  `--log-level`.
+- `--no-mirror` and `--no-hud` override `visualization.mirror` and `visualization.show_hud`;
+  there is no positive CLI flag to re-enable a feature disabled by the file.
+- The same loader is available from Python:
+
+```python
+from handtracking.config import build_config
+
+config = build_config("examples/config.json", overrides={"width": 960})
 ```
 
 ## 🎛️ Keyboard controls
@@ -202,7 +245,7 @@ handtracking/
     __main__.py        python -m entry point
     app.py             camera loop, controls, recording orchestration
     cli.py             argument parsing and error handling
-    config.py          validated application settings
+    config.py          validated settings and JSON configuration loader
     gestures.py        configurable gesture engine, rules, and temporal smoothing
     landmarks.py       geometry and reusable hand feature extraction
     metrics.py         latency and memory measurement helpers
@@ -213,7 +256,7 @@ handtracking/
     tracker.py         MediaPipe Hand Landmarker wrapper
   benchmarks/          reproducible performance benchmark scripts
   docs/benchmarks.md   benchmark methodology and recorded baseline
-  examples/            example custom gesture definitions
+  examples/            example application configuration and gesture definitions
   tests/               unit and integration tests
   .github/workflows/   CI matrix for Python 3.10-3.12
   pyproject.toml       packaging, dependencies, and tooling
