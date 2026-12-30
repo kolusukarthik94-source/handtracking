@@ -42,14 +42,18 @@ source .venv/bin/activate
 Install the development dependencies and the package in editable mode:
 
 ```bash
-python -m pip install -r requirements-dev.txt
+python -m pip install -c constraints.txt -r requirements-dev.txt
 python -m pip install -e . --no-deps
 ```
+
+`constraints.txt` pins the tested direct dependency and tool versions used by CI for
+Python 3.10–3.12, while `pyproject.toml` keeps permissive ranges for library users.
+Refresh the constraints after verifying upgraded versions in CI.
 
 Install the runtime dependencies only if you need to run the camera application:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -c constraints.txt -r requirements.txt
 ```
 
 ## Running the checks
@@ -73,7 +77,7 @@ If you touch runtime code (`tracker.py`, `render.py`, `recording.py`, `app.py`),
 the integration tests after installing the runtime dependencies and downloading the model:
 
 ```bash
-pip install -r requirements.txt
+pip install -c constraints.txt -r requirements.txt
 python -m handtracking --download-model
 python -m pytest tests/integration -m integration
 ```
@@ -85,7 +89,7 @@ settings, with hardware and package versions recorded.
 You can run the same quick checks automatically before each commit:
 
 ```bash
-pip install pre-commit
+pip install -c constraints.txt pre-commit
 pre-commit install
 ``` All three must pass.
 
