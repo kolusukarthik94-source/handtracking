@@ -11,8 +11,7 @@ import numpy as np
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
-from .landmarks import Point
-from .types import HandObservation
+from .types import HandObservation, observations_from_result
 
 
 class HandTracker:
@@ -53,20 +52,7 @@ class HandTracker:
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         result = self._landmarker.detect_for_video(image, timestamp_ms)
-
-        observations: list[HandObservation] = []
-        for index, landmarks in enumerate(result.hand_landmarks):
-            category = None
-            if index < len(result.handedness) and result.handedness[index]:
-                category = result.handedness[index][0]
-            label = category.category_name if category and category.category_name else "Unknown"
-            score = float(category.score) if category else 0.0
-            points = tuple(
-                Point(float(landmark.x), float(landmark.y), float(landmark.z))
-                for landmark in landmarks
-            )
-            observations.append(HandObservation(points, label, score))
-        return observations
+        return observations_from_result(result)
 
     def close(self) -> None:
         self._landmarker.close()
