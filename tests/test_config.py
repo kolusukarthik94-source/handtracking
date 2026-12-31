@@ -30,6 +30,8 @@ def test_defaults_are_valid() -> None:
         {"camera_index": -1},
         {"width": 100},
         {"height": 100},
+        {"width": 99999},
+        {"height": 99999},
         {"max_hands": 3},
         {"min_detection_confidence": 0.0},
         {"min_presence_confidence": 1.01},

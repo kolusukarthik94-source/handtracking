@@ -105,6 +105,14 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (for example pytest's `caplog`).
 - Shared type aliases `GestureLabel` and `Timestamp` in `handtracking.types`, used by
   the processing pipeline.
+- Runtime error hardening: `handtracking.camera` (typed `CameraError` on open failure,
+  transient frame-read retries, disconnect detection, delivered-resolution validation
+  with `ResolutionError`), `handtracking.filesystem.ensure_free_space` plus
+  `RecordingError`/`DiskSpaceError` guards in screenshots and recordings, an
+  `AppConfig` upper bound on requested resolution, and a `cli.main` safety net that
+  logs unexpected exceptions and returns exit code 1. Covered by
+  `tests/test_camera.py`, `tests/test_filesystem.py`, and
+  `tests/integration/test_runtime_hardening.py`.
 - Persistent hand identity tracking (`handtracking.identity`): `HandIdentityTracker`
   assigns stable `hand_id` values across frames using landmark proximity with
   handedness as a tie-breaker, tolerates brief disappearances, drops stale identities

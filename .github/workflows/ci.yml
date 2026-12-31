@@ -57,10 +57,12 @@ jobs:
       - name: Run unit tests with core coverage gate
         run: >-
           python -m pytest -m "not integration"
+          --cov=handtracking.camera
           --cov=handtracking.cli
           --cov=handtracking.config
           --cov=handtracking.events
           --cov=handtracking.exceptions
+          --cov=handtracking.filesystem
           --cov=handtracking.gestures
           --cov=handtracking.landmarks
           --cov=handtracking.logging_config
