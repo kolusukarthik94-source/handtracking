@@ -487,6 +487,9 @@ It shares the same core processing engine as the command-line application and ad
 - Screenshot and annotated MP4 recording controls
 - Settings persistence and gesture laboratory for custom rules
 - Background worker thread so the UI never blocks on inference
+- Real-time analytics charts (FPS, latency, hand count)
+- Landmark stabilization filters (EMA, One Euro) configurable from Settings
+- Recordings gallery with file metadata and output directory access
 
 Install the GUI extras and launch it:
 
@@ -497,6 +500,18 @@ handtrack-studio
 
 The GUI is optional: the core library and CLI work without PySide6 or any desktop
 dependency.
+
+### Landmark Stabilization
+
+The processing pipeline supports optional landmark stabilization filters:
+
+- **EMA (Exponential Moving Average)**: Lightweight smoothing with configurable alpha.
+  Lower alpha = smoother but more latency.
+- **One Euro Filter**: Adaptive filter that balances jitter reduction against
+  responsiveness based on movement speed.
+
+Configure these from the Settings page or via `AppConfig.landmark_filter` and
+`AppConfig.ema_alpha` in Python.
 
 ## 📄 License
 
