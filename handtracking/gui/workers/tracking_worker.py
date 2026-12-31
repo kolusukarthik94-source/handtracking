@@ -13,8 +13,10 @@ import cv2
 import numpy as np
 from PySide6.QtCore import QObject, QThread, Signal
 
-from ...app import _load_gesture_engine, _open_camera
+from ...app import _load_gesture_engine
+from ...camera import FrameReader, check_resolution, open_camera
 from ...config import AppConfig
+from ...exceptions import CameraError, ResolutionError
 from ...filters import OneEuroFilterConfig
 from ...model import ensure_model, model_is_usable
 from ...pipeline import ProcessingPipeline
@@ -132,7 +134,7 @@ class TrackingWorker(QThread):
             min_presence_confidence=self.config.min_presence_confidence,
             min_tracking_confidence=self.config.min_tracking_confidence,
         )
-        self._capture = _open_camera(self.config)
+        self._capture = open_camera(self.config)
         filter_config: OneEuroFilterConfig | None = None
         if self.config.landmark_filter == "one_euro":
             filter_config = OneEuroFilterConfig()
@@ -169,12 +171,23 @@ class TrackingWorker(QThread):
             self.signals.error.emit("Tracking loop started before the camera was ready.")
             return
 
+        reader = FrameReader(capture, self.config.camera_index)
+        resolution_checked = False
         while self._running:
-            ok, frame = capture.read()
-            if not ok:
-                logger.warning("Could not read a frame from the camera.")
-                self.signals.camera_error.emit("Could not read a frame from the camera.")
+            try:
+                frame = reader.read()
+            except CameraError as exc:
+                logger.error("Camera error: %s", exc)
+                self.signals.camera_error.emit(str(exc))
                 break
+            if not resolution_checked:
+                try:
+                    check_resolution(self.config, frame)
+                except ResolutionError as exc:
+                    logger.error("Resolution error: %s", exc)
+                    self.signals.camera_error.emit(str(exc))
+                    break
+                resolution_checked = True
 
             if self._mirror:
                 frame = cv2.flip(frame, 1)

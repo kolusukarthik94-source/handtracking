@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import logging
-import os
 import time
 
 import cv2
 import numpy as np
 
+from .camera import FrameReader, check_resolution, open_camera
 from .config import AppConfig
+from .exceptions import DiskSpaceError, RecordingError
 from .gestures import GestureEngine
 from .lifecycle import GestureLifecycleTracker, LifecycleEvent
 from .model import ensure_model, model_is_usable
@@ -23,28 +24,6 @@ logger = logging.getLogger(__name__)
 
 WINDOW_NAME = "HandTrack"
 QUIT_KEYS = {27, ord("q"), ord("Q")}
-
-
-def _open_camera(config: AppConfig) -> cv2.VideoCapture:
-    """Open a camera with a Windows-friendly backend fallback."""
-    attempts: list[int] = []
-    if os.name == "nt" and hasattr(cv2, "CAP_DSHOW"):
-        attempts.append(cv2.CAP_DSHOW)
-    attempts.append(0)
-
-    for backend in attempts:
-        capture = cv2.VideoCapture(config.camera_index, backend)
-        if capture.isOpened():
-            capture.set(cv2.CAP_PROP_FRAME_WIDTH, config.width)
-            capture.set(cv2.CAP_PROP_FRAME_HEIGHT, config.height)
-            capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-            return capture
-        capture.release()
-
-    raise RuntimeError(
-        f"could not open camera {config.camera_index}. "
-        "Close other camera apps, check camera permissions, or pass --camera <index>."
-    )
 
 
 def _display_handedness(label: str, mirror: bool) -> str:
@@ -62,8 +41,11 @@ def _start_recording(config: AppConfig, frame: np.ndarray, fps: float) -> VideoR
     height, width = frame.shape[:2]
     try:
         recorder = VideoRecorder(config.output_dir, max(fps, 15.0), (width, height))
-    except OSError as exc:
+    except DiskSpaceError as exc:
         logger.error("%s", exc)
+        return None
+    except (RecordingError, OSError) as exc:
+        logger.error("Recording failed to start: %s", exc)
         return None
     logger.info("Recording to %s", recorder.path)
     return recorder
@@ -116,6 +98,7 @@ def _run_loop(
 ) -> None:
     stats = SessionStats()
     pipeline = ProcessingPipeline(engine, smoothing_window=config.smoothing_window)
+    reader = FrameReader(capture, config.camera_index)
     lifecycle = GestureLifecycleTracker()
     mirror = config.mirror
     show_help = False
@@ -124,15 +107,16 @@ def _run_loop(
     notice: str | None = None
     notice_until = 0.0
     fps = 0.0
+    resolution_checked = False
     previous = time.perf_counter()
     started = previous
 
     try:
         while True:
-            ok, frame = capture.read()
-            if not ok:
-                logger.warning("Could not read a frame from the camera.")
-                break
+            frame = reader.read()
+            if not resolution_checked:
+                check_resolution(config, frame)
+                resolution_checked = True
             if mirror:
                 frame = cv2.flip(frame, 1)
 
@@ -196,6 +180,9 @@ def _run_loop(
             if key in (ord("s"), ord("S")):
                 try:
                     screenshot = save_screenshot(frame, config.output_dir)
+                except DiskSpaceError as exc:
+                    logger.error("%s", exc)
+                    notice = "Not enough disk space"
                 except OSError as exc:
                     logger.error("%s", exc)
                     notice = "Screenshot failed"
@@ -254,7 +241,7 @@ def run(config: AppConfig) -> None:
         min_presence_confidence=config.min_presence_confidence,
         min_tracking_confidence=config.min_tracking_confidence,
     ) as tracker:
-        capture = _open_camera(config)
+        capture = open_camera(config)
         try:
             _run_loop(config, capture, tracker, engine)
         finally:

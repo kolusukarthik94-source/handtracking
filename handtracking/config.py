@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .exceptions import ConfigFileError
+from .exceptions import ConfigFileError, ResolutionError
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "hand_landmarker.task"
@@ -16,6 +16,8 @@ DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "captures"
 CONFIG_FILE_VERSION = 1
 LOG_LEVELS: tuple[str, ...] = ("DEBUG", "INFO", "WARNING", "ERROR")
 MAX_CONFIG_BYTES = 256 * 1024
+MAX_FRAME_WIDTH = 7680
+MAX_FRAME_HEIGHT = 4320
 
 _SECTION_SCHEMA: dict[str, dict[str, tuple[str, str]]] = {
     "camera": {
@@ -109,6 +111,10 @@ class AppConfig:
             raise ValueError("camera_index must be zero or greater")
         if self.width < 320 or self.height < 240:
             raise ValueError("width must be at least 320 and height at least 240")
+        if self.width > MAX_FRAME_WIDTH:
+            raise ResolutionError(f"width must be at most {MAX_FRAME_WIDTH}")
+        if self.height > MAX_FRAME_HEIGHT:
+            raise ResolutionError(f"height must be at most {MAX_FRAME_HEIGHT}")
         if self.max_hands not in (1, 2):
             raise ValueError("max_hands must be 1 or 2")
 
