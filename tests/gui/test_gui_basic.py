@@ -55,3 +55,30 @@ def test_main_window_creation() -> None:
     window = MainWindow(config, controller)
     assert window is not None
     window.close()
+
+
+def test_settings_page_maps_landmark_filter_values() -> None:
+    """SettingsPage applies the config-valid landmark_filter identifiers."""
+    from PySide6.QtWidgets import QApplication
+
+    from handtracking.gui.pages.settings import SettingsPage
+
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication([])
+
+    config = build_config()
+    controller = StudioController(config)
+    page = SettingsPage(controller, config)
+
+    page._landmark_filter.setCurrentText("One Euro")
+    page._apply()
+    assert page.config.landmark_filter == "one_euro"
+
+    page._landmark_filter.setCurrentText("EMA")
+    page._apply()
+    assert page.config.landmark_filter == "ema"
+
+    page._landmark_filter.setCurrentText("None")
+    page._apply()
+    assert page.config.landmark_filter is None

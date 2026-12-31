@@ -200,11 +200,11 @@ class SettingsPage(BasePage):
                 min_presence_confidence=self._pres_conf.value(),
                 min_tracking_confidence=self._track_conf.value(),
                 smoothing_window=self._smoothing.value(),
-                landmark_filter=(
-                    None
-                    if self._landmark_filter.currentText() == "None"
-                    else self._landmark_filter.currentText().lower()
-                ),
+                landmark_filter={
+                    "None": None,
+                    "EMA": "ema",
+                    "One Euro": "one_euro",
+                }.get(self._landmark_filter.currentText()),
                 ema_alpha=self._ema_alpha.value(),
                 mirror=self._mirror_cb.isChecked(),
                 show_hud=self._hud_cb.isChecked(),
