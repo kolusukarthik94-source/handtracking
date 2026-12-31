@@ -9,7 +9,18 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
-- `ROADMAP.md` describing the long-term development plan.
+- HandTrack Studio graphical desktop application (`handtracking.gui/`) built with PySide6
+  (`handtrack-studio` entry point, optional `.[gui]` dependency group).
+- Sidebar navigation with Dashboard, Live Tracking, Gesture Laboratory, 3D
+  Visualization, Analytics, Recordings, Settings, and About pages.
+- Background tracking worker (`TrackingWorker`) running camera capture and MediaPipe
+  inference off the Qt GUI thread, with thread-safe signals for frames, results,
+  recording, and screenshots.
+- `StudioController` coordinating the worker, configuration, and application lifecycle.
+- EMA (`ExponentialMovingAverage`) and One Euro (`OneEuroFilter`) landmark stabilization
+  filters in `handtracking/filters.py`.
+- GUI unit tests under `tests/gui/` using the offscreen Qt platform.
+- `pytest-qt` added to development dependencies.
 - Open-source community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
   `PRIVACY.md`, `SUPPORT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff`.
 - GitHub issue templates and a pull request template.

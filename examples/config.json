@@ -9,10 +9,10 @@
   "tracking": {
     "detection_confidence": 0.5,
     "presence_confidence": 0.5,
-    "tracking_confidence": 0.5
+    "tracking_confidence": 0.5,
+    "smoothing_window": 5
   },
   "gestures": {
-    "smoothing_window": 5,
     "config_file": "custom_gestures.json"
   },
   "visualization": {
