@@ -3,14 +3,22 @@
 These tests verify that the GUI package imports correctly, the Qt application
 can be created, and the main window/controller instantiate without a physical
 display (using the offscreen platform).
+
+They are skipped automatically when the optional GUI dependencies
+(numpy and PySide6) are not installed, for example in the core CI test jobs.
 """
 
 from __future__ import annotations
 
 import os
 
+import pytest
+
 # Use the offscreen platform so GUI tests do not require a physical display.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+pytest.importorskip("numpy")
+pytest.importorskip("PySide6")
 
 from handtracking.config import build_config  # noqa: E402
 from handtracking.gui import available  # noqa: E402
