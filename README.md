@@ -475,6 +475,29 @@ python benchmarks/inference_benchmark.py --max-hands 2   # needs runtime deps + 
 - [OpenCV](https://opencv.org/) for capture, drawing, and video output.
 - The open-source computer-vision community for the landmark layout and gesture conventions.
 
+## 🖥️ HandTrack Studio (GUI)
+
+HandTrack Studio is an optional professional desktop application built with PySide6.
+It shares the same core processing engine as the command-line application and adds:
+
+- Real-time webcam preview with landmark overlays and gesture labels
+- Sidebar navigation (Dashboard, Live Tracking, Gesture Laboratory, 3D Visualization,
+  Analytics, Recordings, Settings, About)
+- Camera selection, resolution, mirror, HUD, and skeleton toggles
+- Screenshot and annotated MP4 recording controls
+- Settings persistence and gesture laboratory for custom rules
+- Background worker thread so the UI never blocks on inference
+
+Install the GUI extras and launch it:
+
+```bash
+pip install -e ".[gui]"
+handtrack-studio
+```
+
+The GUI is optional: the core library and CLI work without PySide6 or any desktop
+dependency.
+
 ## 📄 License
 
 MIT. See [LICENSE](LICENSE).
