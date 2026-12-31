@@ -11,8 +11,9 @@ from dataclasses import dataclass
 
 from .filters import ExponentialMovingAverage, OneEuroFilter, OneEuroFilterConfig
 from .gestures import GestureEngine, GestureSmoother
+from .identity import HandIdentityTracker
 from .landmarks import Point
-from .types import GestureLabel, HandObservation, hand_key
+from .types import GestureLabel, HandObservation, Timestamp, hand_key
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +24,7 @@ class TrackedHand:
     handedness: str
     score: float
     gesture: GestureLabel
+    hand_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +71,7 @@ class ProcessingPipeline:
         self._ema_alpha = ema_alpha
         self._smoothers: dict[str, GestureSmoother[GestureLabel]] = {}
         self._landmark_filters: dict[str, ExponentialMovingAverage | OneEuroFilter] = {}
+        self._identity = HandIdentityTracker()
 
     @property
     def engine(self) -> GestureEngine:
@@ -115,23 +118,32 @@ class ProcessingPipeline:
         # One Euro Filter needs a timestamp per point
         return tuple(filt.filter(point, timestamp) for point in landmarks)
 
+    @property
+    def identity(self) -> HandIdentityTracker:
+        """Tracker assigning persistent IDs to hands across frames."""
+        return self._identity
+
     def process(
         self,
         observations: Sequence[HandObservation],
-        *,
-        timestamp: float | None = None,
+        timestamp: Timestamp | None = None,
     ) -> FrameResult:
-        """Classify and smooth one frame of hand observations.
+        """Classify, smooth, and identify one frame of hand observations.
 
-        ``timestamp`` is required when the One Euro filter is active; it is
-        used for derivative estimation. When omitted, the filter falls back
-        to a monotonic counter.
+        ``timestamp`` is forwarded to the landmark stabilizer (required by
+        the One Euro filter for derivative estimation) and to the identity
+        tracker so hand IDs remain stable across frames and brief
+        disappearances. When omitted it falls back to 0.0.
         """
         if timestamp is None:
             timestamp = 0.0
         hands: list[TrackedHand] = []
         active_hands: set[str] = set()
-        for index, observation in enumerate(observations):
+        associations = self._identity.associate(
+            list(observations),
+            timestamp if timestamp is not None else 0.0,
+        )
+        for index, (observation, hand_id) in enumerate(associations):
             hand_key_value = hand_key(observation.handedness, index)
             active_hands.add(hand_key_value)
             stabilized = self._stabilize_landmarks(hand_key_value, observation.landmarks, timestamp)
@@ -150,6 +162,7 @@ class ProcessingPipeline:
                     handedness=observation.handedness,
                     score=observation.score,
                     gesture=gesture,
+                    hand_id=hand_id,
                 )
             )
         for key in tuple(self._smoothers):
@@ -158,6 +171,7 @@ class ProcessingPipeline:
         return FrameResult(tuple(hands))
 
     def reset(self) -> None:
-        """Forget all smoothing history and filter state."""
+        """Forget all smoothing, filter, and identity history."""
         self._smoothers.clear()
         self._landmark_filters.clear()
+        self._identity.reset()
