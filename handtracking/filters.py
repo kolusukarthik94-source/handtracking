@@ -90,6 +90,22 @@ class _LowPassFilter:
         self._initialized = False
 
 
+@dataclass
+class _OneEuroState:
+    """Primed filter state created on the first sample."""
+
+    x_filter: _LowPassFilter
+    y_filter: _LowPassFilter
+    z_filter: _LowPassFilter
+    dx_filter: _LowPassFilter
+    dy_filter: _LowPassFilter
+    dz_filter: _LowPassFilter
+    last_x: float
+    last_y: float
+    last_z: float
+    last_timestamp: float
+
+
 class OneEuroFilter:
     """One Euro Filter for adaptive landmark smoothing.
 
@@ -123,16 +139,7 @@ class OneEuroFilter:
         if self._d_cutoff <= 0:
             raise ValueError("d_cutoff must be greater than 0")
 
-        self._x_filter: _LowPassFilter | None = None
-        self._y_filter: _LowPassFilter | None = None
-        self._z_filter: _LowPassFilter | None = None
-        self._dx_filter: _LowPassFilter | None = None
-        self._dy_filter: _LowPassFilter | None = None
-        self._dz_filter: _LowPassFilter | None = None
-        self._last_x: float | None = None
-        self._last_y: float | None = None
-        self._last_z: float | None = None
-        self._last_timestamp: float | None = None
+        self._state: _OneEuroState | None = None
 
     @staticmethod
     def _alpha(cutoff: float, dt: float) -> float:
@@ -142,46 +149,45 @@ class OneEuroFilter:
 
     def filter(self, point: Point, timestamp: float) -> Point:
         """Filter one landmark point with a timestamp and return the result."""
-        if self._last_timestamp is None:
-            self._x_filter = _LowPassFilter(alpha=1.0)
-            self._y_filter = _LowPassFilter(alpha=1.0)
-            self._z_filter = _LowPassFilter(alpha=1.0)
-            self._dx_filter = _LowPassFilter(alpha=1.0)
-            self._dy_filter = _LowPassFilter(alpha=1.0)
-            self._dz_filter = _LowPassFilter(alpha=1.0)
+        if self._state is None:
+            x_filter = _LowPassFilter(alpha=1.0)
+            y_filter = _LowPassFilter(alpha=1.0)
+            z_filter = _LowPassFilter(alpha=1.0)
+            dx_filter = _LowPassFilter(alpha=1.0)
+            dy_filter = _LowPassFilter(alpha=1.0)
+            dz_filter = _LowPassFilter(alpha=1.0)
             # Prime all filters with the initial sample so subsequent calls
             # interpolate from real values instead of from zero.
-            self._x_filter.filter(point.x)
-            self._y_filter.filter(point.y)
-            self._z_filter.filter(point.z)
-            self._last_x = point.x
-            self._last_y = point.y
-            self._last_z = point.z
-            self._last_timestamp = timestamp
+            x_filter.filter(point.x)
+            y_filter.filter(point.y)
+            z_filter.filter(point.z)
+            self._state = _OneEuroState(
+                x_filter=x_filter,
+                y_filter=y_filter,
+                z_filter=z_filter,
+                dx_filter=dx_filter,
+                dy_filter=dy_filter,
+                dz_filter=dz_filter,
+                last_x=point.x,
+                last_y=point.y,
+                last_z=point.z,
+                last_timestamp=timestamp,
+            )
             return point
 
-        dt = max(timestamp - self._last_timestamp, 1e-3)
-        self._last_timestamp = timestamp
-
-        assert self._x_filter is not None
-        assert self._y_filter is not None
-        assert self._z_filter is not None
-        assert self._dx_filter is not None
-        assert self._dy_filter is not None
-        assert self._dz_filter is not None
-        assert self._last_x is not None
-        assert self._last_y is not None
-        assert self._last_z is not None
+        state = self._state
+        dt = max(timestamp - state.last_timestamp, 1e-3)
+        state.last_timestamp = timestamp
 
         # Raw derivative (speed) for each axis.
-        dx = (point.x - self._last_x) / dt
-        dy = (point.y - self._last_y) / dt
-        dz = (point.z - self._last_z) / dt
+        dx = (point.x - state.last_x) / dt
+        dy = (point.y - state.last_y) / dt
+        dz = (point.z - state.last_z) / dt
 
         # Filtered derivative.
-        filtered_dx = self._dx_filter.filter(dx)
-        filtered_dy = self._dy_filter.filter(dy)
-        filtered_dz = self._dz_filter.filter(dz)
+        filtered_dx = state.dx_filter.filter(dx)
+        filtered_dy = state.dy_filter.filter(dy)
+        filtered_dz = state.dz_filter.filter(dz)
 
         # Adaptive cutoff based on speed magnitude.
         speed = (
@@ -191,29 +197,20 @@ class OneEuroFilter:
         cutoff_y = self._min_cutoff + self._beta * speed
         cutoff_z = self._min_cutoff + self._beta * speed
 
-        self._x_filter.set_alpha(self._alpha(cutoff_x, dt))
-        self._y_filter.set_alpha(self._alpha(cutoff_y, dt))
-        self._z_filter.set_alpha(self._alpha(cutoff_z, dt))
+        state.x_filter.set_alpha(self._alpha(cutoff_x, dt))
+        state.y_filter.set_alpha(self._alpha(cutoff_y, dt))
+        state.z_filter.set_alpha(self._alpha(cutoff_z, dt))
 
-        filtered_x = self._x_filter.filter(point.x)
-        filtered_y = self._y_filter.filter(point.y)
-        filtered_z = self._z_filter.filter(point.z)
+        filtered_x = state.x_filter.filter(point.x)
+        filtered_y = state.y_filter.filter(point.y)
+        filtered_z = state.z_filter.filter(point.z)
 
-        self._last_x = filtered_x
-        self._last_y = filtered_y
-        self._last_z = filtered_z
+        state.last_x = filtered_x
+        state.last_y = filtered_y
+        state.last_z = filtered_z
 
         return Point(filtered_x, filtered_y, filtered_z)
 
     def reset(self) -> None:
         """Forget all previous state."""
-        self._x_filter = None
-        self._y_filter = None
-        self._z_filter = None
-        self._dx_filter = None
-        self._dy_filter = None
-        self._dz_filter = None
-        self._last_x = None
-        self._last_y = None
-        self._last_z = None
-        self._last_timestamp = None
+        self._state = None

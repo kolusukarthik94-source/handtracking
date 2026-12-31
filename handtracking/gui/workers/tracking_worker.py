@@ -161,12 +161,16 @@ class TrackingWorker(QThread):
         cv2.destroyAllWindows()
 
     def _loop(self) -> None:
-        assert self._capture is not None
-        assert self._tracker is not None
-        assert self._pipeline is not None
+        capture = self._capture
+        tracker = self._tracker
+        pipeline = self._pipeline
+        if capture is None or tracker is None or pipeline is None:
+            logger.error("Tracking loop cannot start before setup completed.")
+            self.signals.error.emit("Tracking loop started before the camera was ready.")
+            return
 
         while self._running:
-            ok, frame = self._capture.read()
+            ok, frame = capture.read()
             if not ok:
                 logger.warning("Could not read a frame from the camera.")
                 self.signals.camera_error.emit("Could not read a frame from the camera.")
@@ -182,8 +186,8 @@ class TrackingWorker(QThread):
             self._fps = instant_fps if self._fps == 0.0 else self._fps * 0.9 + instant_fps * 0.1
             timestamp_ms = int((now - self._started) * 1000)
 
-            observations = self._tracker.process(frame, timestamp_ms)
-            result = self._pipeline.process(observations, timestamp=now - self._started)
+            observations = tracker.process(frame, timestamp_ms)
+            result = pipeline.process(observations, timestamp=now - self._started)
             visuals = [
                 HandVisual(
                     hand.landmarks,

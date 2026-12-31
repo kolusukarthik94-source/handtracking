@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-import subprocess
+import subprocess  # nosec B404 - only used to launch the system file manager
 import sys
 from datetime import datetime
 
@@ -97,11 +97,11 @@ class RecordingsPage(BasePage):
         path = str(self.config.output_dir)
         try:
             if sys.platform == "win32":
-                os.startfile(path)  # type: ignore[attr-defined]
+                os.startfile(path)  # type: ignore[attr-defined]  # nosec B606 - fixed Windows shell API, local path only
             elif sys.platform == "darwin":
-                subprocess.Popen(["open", path])
+                subprocess.Popen(["open", path])  # nosec - fixed system executable, local path only
             else:
-                subprocess.Popen(["xdg-open", path])
+                subprocess.Popen(["xdg-open", path])  # nosec - fixed system executable, local path only
         except OSError as exc:
             from PySide6.QtWidgets import QMessageBox
 
