@@ -128,3 +128,48 @@ def test_custom_engine_unknown_label_and_rules() -> None:
 def test_invalid_smoothing_window_raises() -> None:
     with pytest.raises(ValueError, match="smoothing_window must be at least 1"):
         ProcessingPipeline(GestureEngine(), smoothing_window=0)
+
+
+def test_pipeline_assigns_stable_hand_ids_across_frames() -> None:
+    fist = _observation(make_hand(), handedness="Right")
+    palm = _observation(
+        make_hand({"index", "middle", "ring", "pinky"}, thumb=True),
+        handedness="Left",
+    )
+    pipeline = ProcessingPipeline(GestureEngine(), smoothing_window=1)
+
+    first = pipeline.process([fist, palm], timestamp=0.0)
+    ids = [hand.hand_id for hand in first.hands]
+    assert all(ids)
+    assert ids[0] != ids[1]
+
+    second = pipeline.process([fist, palm], timestamp=0.1)
+    assert [hand.hand_id for hand in second.hands] == ids
+
+
+def test_pipeline_identity_survives_detection_order_change() -> None:
+    fist = _observation(make_hand(), handedness="Right")
+    palm = _observation(
+        make_hand({"index", "middle", "ring", "pinky"}, thumb=True),
+        handedness="Left",
+    )
+    pipeline = ProcessingPipeline(GestureEngine(), smoothing_window=1)
+
+    first = pipeline.process([fist, palm], timestamp=0.0)
+    fist_id = first.hands[0].hand_id
+    palm_id = first.hands[1].hand_id
+
+    second = pipeline.process([palm, fist], timestamp=0.1)
+    assert second.hands[0].hand_id == palm_id
+    assert second.hands[1].hand_id == fist_id
+
+
+def test_pipeline_reset_forgets_identities() -> None:
+    fist = _observation(make_hand())
+    pipeline = ProcessingPipeline(GestureEngine(), smoothing_window=2)
+
+    first_id = pipeline.process([fist]).hands[0].hand_id
+    pipeline.reset()
+    second_id = pipeline.process([fist]).hands[0].hand_id
+    assert second_id != first_id
+    assert pipeline.process([fist]).hands[0].hand_id == second_id

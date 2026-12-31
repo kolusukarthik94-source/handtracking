@@ -30,9 +30,11 @@ _SECTION_SCHEMA: dict[str, dict[str, tuple[str, str]]] = {
         "detection_confidence": ("min_detection_confidence", "float"),
         "presence_confidence": ("min_presence_confidence", "float"),
         "tracking_confidence": ("min_tracking_confidence", "float"),
+        "smoothing_window": ("smoothing_window", "int"),
+        "landmark_filter": ("landmark_filter", "str"),
+        "ema_alpha": ("ema_alpha", "float"),
     },
     "gestures": {
-        "smoothing_window": ("smoothing_window", "int"),
         "config_file": ("gesture_config", "path"),
     },
     "visualization": {
@@ -61,6 +63,8 @@ _APP_CONFIG_FIELDS = frozenset(
         "min_presence_confidence",
         "min_tracking_confidence",
         "smoothing_window",
+        "landmark_filter",
+        "ema_alpha",
         "mirror",
         "show_hud",
         "record",
@@ -91,6 +95,8 @@ class AppConfig:
     output_dir: Path = DEFAULT_OUTPUT_DIR
     gesture_config: Path | None = None
     log_level: str = "INFO"
+    landmark_filter: str | None = None
+    ema_alpha: float = 0.3
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "model_path", Path(self.model_path))
@@ -125,6 +131,10 @@ class AppConfig:
             raise ValueError("smoothing_window must be at least 1")
         if self.log_level not in LOG_LEVELS:
             raise ValueError(f"log_level must be one of: {', '.join(LOG_LEVELS)}")
+        if self.landmark_filter is not None and self.landmark_filter not in ("ema", "one_euro"):
+            raise ValueError("landmark_filter must be None, 'ema', or 'one_euro'")
+        if not 0.0 < self.ema_alpha <= 1.0:
+            raise ValueError("ema_alpha must be greater than 0 and at most 1")
 
 
 def _invalid_config(path: Path, message: str) -> ConfigFileError:

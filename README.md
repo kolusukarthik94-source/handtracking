@@ -24,6 +24,10 @@ and CI.
 - 21 landmarks per hand, including relative depth, rendered as a colored skeleton.
 - Seven rule-based gestures plus an `Unknown` state.
 - Majority-vote smoothing that removes one-frame gesture flicker.
+- Persistent hand IDs that stay stable across frames, brief occlusions, and detection
+  reordering.
+- Gesture lifecycle events (`started`, `held`, `changed`, `ended`) with timing for
+  downstream integrations.
 - Live HUD with FPS, hand count, active gestures, session time, and recording status.
 - Screenshot capture with a single key.
 - Annotated MP4 recording with start/stop control.
@@ -248,7 +252,9 @@ handtracking/
     cli.py             argument parsing and error handling
     config.py          validated settings and JSON configuration loader
     gestures.py        configurable gesture engine, rules, and temporal smoothing
+    identity.py        persistent hand ID association across frames
     landmarks.py       geometry and reusable hand feature extraction
+    lifecycle.py       gesture lifecycle events (started/held/changed/ended)
     metrics.py         latency and memory measurement helpers
     model.py           atomic model download and validation
     pipeline.py        camera-independent gesture and smoothing pipeline
@@ -355,14 +361,49 @@ hand (falling back to per-index keys when handedness is unknown), drops smoothin
 for hands that leave the frame, and returns an immutable `FrameResult` of `TrackedHand`
 entries. `reset()` clears smoothing history, for example when the mirror view toggles.
 
+Each `TrackedHand` also carries a persistent `hand_id` assigned by
+`handtracking.identity.HandIdentityTracker`. Hands are associated across frames by
+landmark-center proximity with handedness as a tie-breaker, so IDs survive detection
+reordering and brief disappearances while stale identities are dropped after a frame
+budget. Pass `timestamp=` to `process()` so associations are time-stamped, and call
+`reset()` to forget identities (IDs are never reused).
+
 ```python
 from handtracking.pipeline import ProcessingPipeline
 from handtracking.types import HandObservation
 
 pipeline = ProcessingPipeline(engine, smoothing_window=5)
-result = pipeline.process([HandObservation(tuple(landmarks), "Right", 0.98)])
-print(result.hand_count, result.gestures)
+result = pipeline.process(
+    [HandObservation(tuple(landmarks), "Right", 0.98)],
+    timestamp=1.25,
+)
+print(result.hand_count, result.gestures, [hand.hand_id for hand in result.hands])
 ```
+
+### Gesture lifecycle events
+
+`handtracking.lifecycle.GestureLifecycleTracker` models gesture episodes over time.
+Feed it each `FrameResult` with an elapsed timestamp and it emits:
+
+- `started` — a recognized gesture appears on a hand.
+- `held` — the same gesture persists, emitted at most every `hold_interval` seconds and
+  carrying the episode `duration` and `held_frames`.
+- `changed` — the hand switches directly to a different recognized gesture.
+- `ended` — the gesture becomes unknown or the hand leaves the frame, with total episode
+  `duration`.
+
+```python
+from handtracking.lifecycle import GestureLifecycleTracker
+
+lifecycle = GestureLifecycleTracker(hold_interval=0.5)
+for result, timestamp in frames:
+    for event in lifecycle.process(result, timestamp):
+        print(event.kind, event.hand, event.gesture, event.duration)
+```
+
+The camera loop logs these transitions (`Gesture started: ...`) and resets the tracker
+when the mirror view toggles. HUD hand labels include the persistent hand ID, for
+example `Right #0 | Fist 96%`.
 
 ### Inference backends
 
@@ -474,6 +515,44 @@ python benchmarks/inference_benchmark.py --max-hands 2   # needs runtime deps + 
 - [MediaPipe](https://developers.google.com/mediapipe) for the Hand Landmarker model and runtime.
 - [OpenCV](https://opencv.org/) for capture, drawing, and video output.
 - The open-source computer-vision community for the landmark layout and gesture conventions.
+
+## 🖥️ HandTrack Studio (GUI)
+
+HandTrack Studio is an optional professional desktop application built with PySide6.
+It shares the same core processing engine as the command-line application and adds:
+
+- Real-time webcam preview with landmark overlays and gesture labels
+- Sidebar navigation (Dashboard, Live Tracking, Gesture Laboratory, 3D Visualization,
+  Analytics, Recordings, Settings, About)
+- Camera selection, resolution, mirror, HUD, and skeleton toggles
+- Screenshot and annotated MP4 recording controls
+- Settings persistence and gesture laboratory for custom rules
+- Background worker thread so the UI never blocks on inference
+- Real-time analytics charts (FPS, latency, hand count)
+- Landmark stabilization filters (EMA, One Euro) configurable from Settings
+- Recordings gallery with file metadata and output directory access
+
+Install the GUI extras and launch it:
+
+```bash
+pip install -e ".[gui]"
+handtrack-studio
+```
+
+The GUI is optional: the core library and CLI work without PySide6 or any desktop
+dependency.
+
+### Landmark Stabilization
+
+The processing pipeline supports optional landmark stabilization filters:
+
+- **EMA (Exponential Moving Average)**: Lightweight smoothing with configurable alpha.
+  Lower alpha = smoother but more latency.
+- **One Euro Filter**: Adaptive filter that balances jitter reduction against
+  responsiveness based on movement speed.
+
+Configure these from the Settings page or via `AppConfig.landmark_filter` and
+`AppConfig.ema_alpha` in Python.
 
 ## 📄 License
 

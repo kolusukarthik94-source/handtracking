@@ -9,7 +9,18 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
-- `ROADMAP.md` describing the long-term development plan.
+- HandTrack Studio graphical desktop application (`handtracking.gui/`) built with PySide6
+  (`handtrack-studio` entry point, optional `.[gui]` dependency group).
+- Sidebar navigation with Dashboard, Live Tracking, Gesture Laboratory, 3D
+  Visualization, Analytics, Recordings, Settings, and About pages.
+- Background tracking worker (`TrackingWorker`) running camera capture and MediaPipe
+  inference off the Qt GUI thread, with thread-safe signals for frames, results,
+  recording, and screenshots.
+- `StudioController` coordinating the worker, configuration, and application lifecycle.
+- EMA (`ExponentialMovingAverage`) and One Euro (`OneEuroFilter`) landmark stabilization
+  filters in `handtracking/filters.py`.
+- GUI unit tests under `tests/gui/` using the offscreen Qt platform.
+- `pytest-qt` added to development dependencies.
 - Open-source community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
   `PRIVACY.md`, `SUPPORT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff`.
 - GitHub issue templates and a pull request template.
@@ -102,6 +113,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   logs unexpected exceptions and returns exit code 1. Covered by
   `tests/test_camera.py`, `tests/test_filesystem.py`, and
   `tests/integration/test_runtime_hardening.py`.
+- Persistent hand identity tracking (`handtracking.identity`): `HandIdentityTracker`
+  assigns stable `hand_id` values across frames using landmark proximity with
+  handedness as a tie-breaker, tolerates brief disappearances, drops stale identities
+  after a configurable frame budget, and never reuses IDs after `reset()`.
+- Gesture lifecycle events (`handtracking.lifecycle`): `GestureLifecycleTracker` models
+  gesture episodes and emits `started`, periodic `held` events (at `hold_interval`
+  seconds with elapsed `duration` and `held_frames`), `changed`, and `ended` events with
+  total episode duration; `unknown_labels` configures which labels end an episode.
+- Pipeline and runtime integration: `TrackedHand.hand_id`, an optional `timestamp` in
+  `ProcessingPipeline.process(observations, timestamp=...)`, HUD labels showing the
+  persistent hand ID, and camera-loop logging of gesture lifecycle transitions (state
+  reset on mirror toggle). Covered by `tests/test_identity.py`,
+  `tests/test_lifecycle.py`, and extended `tests/test_pipeline.py`.
 
 ### Security
 

@@ -827,7 +827,7 @@ and latency thresholds are set after measuring the existing application.
 
 ## 8. Master development tracker
 
-Status: **32 of 61 proposed tasks completed (52%)**
+Status: **34 of 62 proposed tasks completed (55%)**
 
 ### Phase 0 — Baseline (3/4)
 
@@ -875,9 +875,10 @@ Status: **32 of 61 proposed tasks completed (52%)**
 - [x] Add integration and model inference smoke tests
 - [x] Add coverage reporting and CI quality gates
 
-### Phase 5 — Core development (1/6)
+### Phase 5 — Core development (3/7)
 
-- [ ] Persistent multi-hand tracking
+- [x] Persistent multi-hand tracking
+- [x] Gesture lifecycle events
 - [ ] 3D landmark visualization
 - [x] Configurable gesture definitions
 - [ ] Gesture-controlled mouse module
