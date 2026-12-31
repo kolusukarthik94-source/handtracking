@@ -11,6 +11,7 @@ import numpy as np
 
 from .config import AppConfig
 from .gestures import GestureEngine
+from .lifecycle import GestureLifecycleTracker, LifecycleEvent
 from .model import ensure_model, model_is_usable
 from .pipeline import ProcessingPipeline
 from .recording import VideoRecorder, save_screenshot
@@ -80,6 +81,33 @@ def _load_gesture_engine(config: AppConfig) -> GestureEngine:
     return engine
 
 
+def _log_lifecycle(events: list[LifecycleEvent]) -> None:
+    for event in events:
+        if event.is_started:
+            logger.info("Gesture started: %s (%s)", event.gesture, event.hand)
+        elif event.is_changed:
+            logger.info(
+                "Gesture changed: %s -> %s (%s)",
+                event.previous,
+                event.gesture,
+                event.hand,
+            )
+        elif event.is_ended:
+            logger.info(
+                "Gesture ended: %s (%s) after %.1fs",
+                event.previous,
+                event.hand,
+                event.duration,
+            )
+        elif event.is_held:
+            logger.debug(
+                "Gesture held: %s (%s) for %.1fs",
+                event.gesture,
+                event.hand,
+                event.duration,
+            )
+
+
 def _run_loop(
     config: AppConfig,
     capture: cv2.VideoCapture,
@@ -88,6 +116,7 @@ def _run_loop(
 ) -> None:
     stats = SessionStats()
     pipeline = ProcessingPipeline(engine, smoothing_window=config.smoothing_window)
+    lifecycle = GestureLifecycleTracker()
     mirror = config.mirror
     show_help = False
     auto_record = config.record
@@ -115,13 +144,16 @@ def _run_loop(
             timestamp_ms = int((now - started) * 1000)
 
             observations = tracker.process(frame, timestamp_ms)
-            result = pipeline.process(observations)
+            elapsed = now - started
+            result = pipeline.process(observations, timestamp=elapsed)
+            _log_lifecycle(lifecycle.process(result, elapsed))
             visuals = [
                 HandVisual(
                     hand.landmarks,
                     _display_handedness(hand.handedness, mirror),
                     hand.score,
                     hand.gesture,
+                    hand.hand_id,
                 )
                 for hand in result.hands
             ]
@@ -189,6 +221,7 @@ def _run_loop(
             elif key in (ord("m"), ord("M")):
                 mirror = not mirror
                 pipeline.reset()
+                lifecycle.reset()
                 notice = "Mirror on" if mirror else "Mirror off"
                 notice_until = time.monotonic() + 2.0
             elif key in (ord("h"), ord("H")):
