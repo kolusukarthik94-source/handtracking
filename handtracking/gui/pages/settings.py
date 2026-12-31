@@ -7,6 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDoubleSpinBox,
     QFileDialog,
     QGridLayout,
@@ -101,6 +102,26 @@ class SettingsPage(BasePage):
 
         layout.addWidget(track_group)
 
+        # Landmark stabilization group
+        filt_group = QGroupBox("Landmark Stabilization")
+        filt_layout = QGridLayout(filt_group)
+
+        self._landmark_filter = QComboBox()
+        self._landmark_filter.addItems(["None", "EMA", "One Euro"])
+        self._ema_alpha = QDoubleSpinBox()
+        self._ema_alpha.setRange(0.01, 1.0)
+        self._ema_alpha.setSingleStep(0.05)
+        self._ema_alpha.setDecimals(2)
+        self._ema_alpha.setValue(0.3)
+
+        filt_layout.addWidget(QLabel("Filter:"), 0, 0)
+        filt_layout.addWidget(self._landmark_filter, 0, 1)
+        filt_layout.addWidget(QLabel("EMA alpha:"), 1, 0)
+        filt_layout.addWidget(self._ema_alpha, 1, 1)
+        self._landmark_filter.currentTextChanged.connect(self._on_filter_changed)
+
+        layout.addWidget(filt_group)
+
         # Visualization group
         vis_group = QGroupBox("Visualization")
         vis_layout = QVBoxLayout(vis_group)
@@ -154,7 +175,14 @@ class SettingsPage(BasePage):
         self._smoothing.setValue(cfg.smoothing_window)
         self._mirror_cb.setChecked(cfg.mirror)
         self._hud_cb.setChecked(cfg.show_hud)
+        self._ema_alpha.setValue(cfg.ema_alpha)
+        filter_map = {None: "None", "ema": "EMA", "one_euro": "One Euro"}
+        self._landmark_filter.setCurrentText(filter_map.get(cfg.landmark_filter, "None"))
+        self._ema_alpha.setEnabled(cfg.landmark_filter == "ema")
         self._output_dir.setText(str(cfg.output_dir))
+
+    def _on_filter_changed(self, text: str) -> None:
+        self._ema_alpha.setEnabled(text == "EMA")
 
     def _browse_output_dir(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Select Output Directory")
@@ -172,6 +200,12 @@ class SettingsPage(BasePage):
                 min_presence_confidence=self._pres_conf.value(),
                 min_tracking_confidence=self._track_conf.value(),
                 smoothing_window=self._smoothing.value(),
+                landmark_filter=(
+                    None
+                    if self._landmark_filter.currentText() == "None"
+                    else self._landmark_filter.currentText().lower()
+                ),
+                ema_alpha=self._ema_alpha.value(),
                 mirror=self._mirror_cb.isChecked(),
                 show_hud=self._hud_cb.isChecked(),
                 output_dir=Path(self._output_dir.text()),

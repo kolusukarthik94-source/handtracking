@@ -15,6 +15,7 @@ from PySide6.QtCore import QObject, QThread, Signal
 
 from ...app import _load_gesture_engine, _open_camera
 from ...config import AppConfig
+from ...filters import OneEuroFilterConfig
 from ...model import ensure_model, model_is_usable
 from ...pipeline import ProcessingPipeline
 from ...recording import VideoRecorder, save_screenshot
@@ -132,8 +133,15 @@ class TrackingWorker(QThread):
             min_tracking_confidence=self.config.min_tracking_confidence,
         )
         self._capture = _open_camera(self.config)
+        filter_config: OneEuroFilterConfig | None = None
+        if self.config.landmark_filter == "one_euro":
+            filter_config = OneEuroFilterConfig()
         self._pipeline = ProcessingPipeline(
-            self._engine, smoothing_window=self.config.smoothing_window
+            self._engine,
+            smoothing_window=self.config.smoothing_window,
+            landmark_filter=self.config.landmark_filter,
+            filter_config=filter_config,
+            ema_alpha=self.config.ema_alpha,
         )
         self.signals.status_changed.emit("ready")
 
@@ -175,7 +183,7 @@ class TrackingWorker(QThread):
             timestamp_ms = int((now - self._started) * 1000)
 
             observations = self._tracker.process(frame, timestamp_ms)
-            result = self._pipeline.process(observations)
+            result = self._pipeline.process(observations, timestamp=now - self._started)
             visuals = [
                 HandVisual(
                     hand.landmarks,
