@@ -6,8 +6,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .gestures import GestureEngine, GestureSmoother
+from .identity import HandIdentityTracker
 from .landmarks import Point
-from .types import GestureLabel, HandObservation, hand_key
+from .types import GestureLabel, HandObservation, Timestamp, hand_key
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,6 +19,7 @@ class TrackedHand:
     handedness: str
     score: float
     gesture: GestureLabel
+    hand_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +53,7 @@ class ProcessingPipeline:
         self._engine = engine
         self._smoothing_window = smoothing_window
         self._smoothers: dict[str, GestureSmoother[GestureLabel]] = {}
+        self._identity = HandIdentityTracker()
 
     @property
     def engine(self) -> GestureEngine:
@@ -62,11 +65,29 @@ class ProcessingPipeline:
         """Frames used by each hand's majority-vote smoother."""
         return self._smoothing_window
 
-    def process(self, observations: Sequence[HandObservation]) -> FrameResult:
-        """Classify and smooth one frame of hand observations."""
+    @property
+    def identity(self) -> HandIdentityTracker:
+        """Tracker assigning persistent IDs to hands across frames."""
+        return self._identity
+
+    def process(
+        self,
+        observations: Sequence[HandObservation],
+        timestamp: Timestamp | None = None,
+    ) -> FrameResult:
+        """Classify, smooth, and identify one frame of hand observations.
+
+        When ``timestamp`` is supplied it is forwarded to the identity
+        tracker so hand IDs remain stable across frames and brief
+        disappearances.
+        """
         hands: list[TrackedHand] = []
         active_hands: set[str] = set()
-        for index, observation in enumerate(observations):
+        associations = self._identity.associate(
+            list(observations),
+            timestamp if timestamp is not None else 0.0,
+        )
+        for index, (observation, hand_id) in enumerate(associations):
             hand_key_value = hand_key(observation.handedness, index)
             active_hands.add(hand_key_value)
             smoother = self._smoothers.setdefault(
@@ -84,6 +105,7 @@ class ProcessingPipeline:
                     handedness=observation.handedness,
                     score=observation.score,
                     gesture=gesture,
+                    hand_id=hand_id,
                 )
             )
         for key in tuple(self._smoothers):
@@ -92,5 +114,6 @@ class ProcessingPipeline:
         return FrameResult(tuple(hands))
 
     def reset(self) -> None:
-        """Forget all smoothing history, for example after toggling the mirror view."""
+        """Forget all smoothing and identity history, for example after toggling the mirror view."""
         self._smoothers.clear()
+        self._identity.reset()

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from handtracking.gestures import Gesture
+from handtracking.gestures import Gesture, GestureEngine
 from handtracking.lifecycle import GestureLifecycleTracker, LifecycleEvent
-from handtracking.pipeline import FrameResult, TrackedHand
+from handtracking.pipeline import FrameResult, ProcessingPipeline, TrackedHand
+from handtracking.types import HandObservation
+from tests.hand_factory import make_hand
 
 
 def _frame(*hands: tuple[str, str]) -> FrameResult:
@@ -156,3 +158,33 @@ def test_event_flags_are_mutually_exclusive() -> None:
     event = LifecycleEvent("held", "Right", "Fist", "Fist", 1.0, duration=1.0)
     flags = [event.is_started, event.is_held, event.is_changed, event.is_ended]
     assert flags == [False, True, False, False]
+
+
+def test_lifecycle_follows_pipeline_gesture_episodes() -> None:
+    pipeline = ProcessingPipeline(GestureEngine(), smoothing_window=1)
+    tracker = GestureLifecycleTracker(hold_interval=0.5)
+    fist = HandObservation(tuple(make_hand()), "Right", 0.9)
+    palm = HandObservation(
+        tuple(make_hand({"index", "middle", "ring", "pinky"}, thumb=True)),
+        "Right",
+        0.9,
+    )
+
+    started = tracker.process(pipeline.process([fist], timestamp=0.0), 0.0)
+    assert [event.kind for event in started] == ["started"]
+    assert started[0].gesture == Gesture.FIST.value
+    assert started[0].hand == "Right"
+
+    changed = tracker.process(pipeline.process([palm], timestamp=0.2), 0.2)
+    assert [event.kind for event in changed] == ["changed"]
+    assert changed[0].previous == Gesture.FIST.value
+    assert changed[0].gesture == Gesture.OPEN_PALM.value
+
+    held = tracker.process(pipeline.process([palm], timestamp=0.75), 0.75)
+    assert [event.kind for event in held] == ["held"]
+    assert held[0].duration == pytest.approx(0.55)
+
+    ended = tracker.process(pipeline.process([], timestamp=0.85), 0.85)
+    assert [event.kind for event in ended] == ["ended"]
+    assert ended[0].previous == Gesture.OPEN_PALM.value
+    assert ended[0].duration == pytest.approx(0.65)
