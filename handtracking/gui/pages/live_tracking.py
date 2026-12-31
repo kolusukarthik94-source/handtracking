@@ -37,6 +37,7 @@ class LiveTrackingPage(BasePage):
         super().__init__(controller, parent)
         self._config: AppConfig | None = None
         self._recording = False
+        self._hand_count = 0
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -136,10 +137,15 @@ class LiveTrackingPage(BasePage):
     def update_result(self, result: object) -> None:
         """Update status labels from a FrameResult."""
         hand_count = getattr(result, "hand_count", 0)
+        self._hand_count = hand_count
         gestures = getattr(result, "gestures", ())
         self._hands_label.setText(f"Hands: {hand_count}")
         gesture_text = ", ".join(gestures) if gestures else "--"
         self._gesture_label.setText(f"Gesture: {gesture_text}")
+
+    @property
+    def hand_count(self) -> int:
+        return self._hand_count
 
     def set_recording(self, recording: bool) -> None:
         self._recording = recording

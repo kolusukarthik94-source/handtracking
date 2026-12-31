@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 import numpy as np
 from PySide6.QtCore import Qt, QTimer, Slot
@@ -89,6 +90,8 @@ class MainWindow(QMainWindow):
         self.config = config
         self.controller = controller
         self._current_frame: np.ndarray | None = None
+        self._last_frame_time: float | None = None
+        self._last_process_time: float = time.perf_counter()
 
         self.setWindowTitle("HandTrack Studio")
         self.resize(1280, 800)
@@ -207,9 +210,22 @@ class MainWindow(QMainWindow):
     @Slot(object)
     def _on_frame_ready(self, frame: np.ndarray) -> None:
         self._current_frame = frame
+        now = time.perf_counter()
+        fps = 0.0
+        latency_ms = 0.0
+        if self._last_frame_time is not None:
+            fps = 1.0 / max(now - self._last_frame_time, 1e-6)
+            latency_ms = (now - self._last_process_time) * 1000.0
+        self._last_frame_time = now
+
         live = self._pages.get("live_tracking")
         if isinstance(live, LiveTrackingPage):
             live.update_frame(frame)
+
+        analytics = self._pages.get("analytics")
+        if isinstance(analytics, AnalyticsPage):
+            hand_count = live.hand_count if isinstance(live, LiveTrackingPage) else 0
+            analytics.update_metrics(fps, latency_ms, hand_count)
 
     @Slot(object)
     def _on_result_ready(self, result: object) -> None:
