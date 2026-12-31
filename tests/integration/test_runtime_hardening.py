@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
+
+pytest.importorskip("numpy")
+pytest.importorskip("cv2")
+
+import numpy as np
 
 from handtracking import filesystem
 from handtracking.exceptions import DiskSpaceError
