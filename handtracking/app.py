@@ -115,7 +115,7 @@ def _run_loop(
             timestamp_ms = int((now - started) * 1000)
 
             observations = tracker.process(frame, timestamp_ms)
-            result = pipeline.process(observations)
+            result = pipeline.process(observations, timestamp=now - started)
             visuals = [
                 HandVisual(
                     hand.landmarks,
