@@ -87,6 +87,18 @@ class GestureLaboratoryPage(BasePage):
 
         layout.addStretch()
 
+    def update_gesture(self, gesture: str) -> None:
+        """Update the current recognized gesture display."""
+        self._current_gesture.setText(gesture)
+        if gesture and gesture != "None":
+            self._current_gesture.setStyleSheet(
+                "color: #4FD1C5; font-size: 18px; font-weight: bold;"
+            )
+        else:
+            self._current_gesture.setStyleSheet(
+                "color: #888888; font-size: 18px; font-weight: bold;"
+            )
+
     def _load_custom(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self, "Select Gesture Configuration JSON", "", "JSON Files (*.json)"

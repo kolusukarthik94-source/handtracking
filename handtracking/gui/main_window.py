@@ -233,6 +233,12 @@ class MainWindow(QMainWindow):
         if isinstance(live, LiveTrackingPage):
             live.update_result(result)
 
+        gestures_page = self._pages.get("gestures")
+        if isinstance(gestures_page, GestureLaboratoryPage):
+            gestures = getattr(result, "gestures", ())
+            gesture_text = ", ".join(gestures) if gestures else "None"
+            gestures_page.update_gesture(gesture_text)
+
     @Slot(str)
     def _on_recording_started(self, path: str) -> None:
         live = self._pages.get("live_tracking")
