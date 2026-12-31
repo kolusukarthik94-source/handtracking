@@ -94,6 +94,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (for example pytest's `caplog`).
 - Shared type aliases `GestureLabel` and `Timestamp` in `handtracking.types`, used by
   the processing pipeline.
+- Persistent hand identity tracking (`handtracking.identity`): `HandIdentityTracker`
+  assigns stable `hand_id` values across frames using landmark proximity with
+  handedness as a tie-breaker, tolerates brief disappearances, drops stale identities
+  after a configurable frame budget, and never reuses IDs after `reset()`.
+- Gesture lifecycle events (`handtracking.lifecycle`): `GestureLifecycleTracker` models
+  gesture episodes and emits `started`, periodic `held` events (at `hold_interval`
+  seconds with elapsed `duration` and `held_frames`), `changed`, and `ended` events with
+  total episode duration; `unknown_labels` configures which labels end an episode.
+- Pipeline and runtime integration: `TrackedHand.hand_id`, an optional `timestamp` in
+  `ProcessingPipeline.process(observations, timestamp=...)`, HUD labels showing the
+  persistent hand ID, and camera-loop logging of gesture lifecycle transitions (state
+  reset on mirror toggle). Covered by `tests/test_identity.py`,
+  `tests/test_lifecycle.py`, and extended `tests/test_pipeline.py`.
 
 ### Security
 
